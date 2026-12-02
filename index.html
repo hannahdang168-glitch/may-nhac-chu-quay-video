@@ -336,6 +336,26 @@
   @media (prefers-color-scheme: light){.dl a{color:#fff}}
   .dl button{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
 
+  /* ---------- video gần đây (IndexedDB, lưu trên máy người dùng) ---------- */
+  .recent-meta{font-size:13.5px;color:var(--muted);font-weight:700;margin:0 0 4px}
+  .recent-meta b{color:var(--text)}
+  .recent-empty{
+    border:1px dashed var(--line);border-radius:12px;padding:12px 13px;margin-top:8px;
+    font-size:14px;line-height:1.55;color:var(--muted);background:var(--panel-2);
+  }
+  .recent-item{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-top:8px;
+  }
+  .recent-info{flex:1;min-width:150px}
+  .recent-info b{display:block;font-size:15px;line-height:1.35}
+  .recent-info span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .recent-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .recent-actions .mini-btn{min-height:40px}
+  .recent-player{margin-top:12px}
+  .recent-player video{width:100%;border-radius:12px;background:#000;max-height:340px;display:block}
+
   .howto{font-size:13px;line-height:1.65;color:var(--muted)}
   .howto ol{margin:6px 0 0;padding-left:19px}
   .howto li{margin:3px 0}
@@ -455,6 +475,36 @@
   .beauty-card.open .acc-chev{transform:rotate(180deg)}
   .acc-body{margin-top:6px}
 
+  /* ---------- hàng hiệu ứng làm đẹp dưới khung quay ---------- */
+  .fx-bar{
+    margin-top:10px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:10px 12px 12px;
+  }
+  .fx-label{display:block;font-size:13.5px;font-weight:800;color:var(--muted);margin-bottom:9px}
+  .fx-row{display:flex;flex-wrap:wrap;gap:8px}
+  .fx-btn{
+    flex:1 1 30%;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    background:var(--panel-2);border:2px solid var(--line);border-radius:13px;
+    padding:9px 4px 8px;color:var(--text);min-height:44px;
+  }
+  .fx-btn:active{transform:scale(.97)}
+  .fx-sw{
+    width:42px;height:42px;border-radius:50%;flex:none;
+    border:2px solid rgba(255,255,255,.35);
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,.18);
+  }
+  .fx-sw.sw-off{background:radial-gradient(circle at 35% 30%, #cfc4cc, #8d7f8c 70%);filter:grayscale(.7)}
+  .fx-sw.sw-natural{background:radial-gradient(circle at 35% 30%, #ffe9d6, #eec39f 55%, #d9a06f)}
+  .fx-sw.sw-mjn85{background:radial-gradient(circle at 35% 30%, #fff3ec, #ffd9c4 45%, #f7a8a0 78%, #ef8b96)}
+  .fx-sw.sw-peach{background:radial-gradient(circle at 35% 30%, #ffe4e0, #ffb3ac 50%, #f78d9b 80%, #ef7186)}
+  .fx-sw.sw-clear{background:radial-gradient(circle at 35% 30%, #ffffff, #fdf3e3 55%, #f3ddba)}
+  .fx-sw.sw-bold{background:radial-gradient(circle at 35% 30%, #ffd9d2, #fb9a92 48%, #e85d75 82%, #d63d5f)}
+  .fx-name{font-size:13px;font-weight:700;line-height:1.15;text-align:center}
+  .fx-btn.sel{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 13%, var(--panel))}
+  .fx-btn.sel .fx-sw{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent), inset 0 -8px 14px rgba(0,0,0,.18)}
+  .fx-btn.sel .fx-name{color:var(--accent);font-weight:800}
+  @media (min-width:560px){ .fx-btn{flex:1 1 0;min-width:0} }
+
   /* ---------- điện thoại: trang Quay gọn tối đa ---------- */
   @media (max-width:640px){
     .flow{display:none}
@@ -545,7 +595,7 @@
           <span class="acc-chev" aria-hidden="true">▾</span>
         </button>
         <div class="acc-body" id="beautyAccBody" hidden>
-        <p class="hint">Giống bộ lọc làm đẹp của TikTok: da mịn và sáng hồng hơn, gương mặt trông <b>đầy đặn, cân đối</b> hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra.</p>
+        <p class="hint">Đang dùng sẵn kiểu <b>TikTok MJn85</b>: da <b>trắng mịn, sáng hồng</b>, má hồng rõ, môi đỏ hồng hơn, gương mặt trông <b>đầy đặn, cân đối</b> hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra.</p>
         <div class="feat on" id="featRecBeauty" style="border-top:none;padding-top:2px;margin-top:2px">
           <div class="feat-head">
             <span class="feat-name">Làm đẹp khi quay</span>
@@ -557,7 +607,7 @@
               <label>Mức làm đẹp <output id="recBeautyOut">50%</output></label>
               <input type="range" id="recBeautyRange" min="0" max="100" step="5" value="50" />
             </div>
-            <p class="feat-hint">Mức vừa (50%) là tự nhiên nhất. Kéo cao hơn thì da càng mịn, mặt càng đầy đặn. Tắt công tắc thì quay bằng hình camera gốc.</p>
+            <p class="feat-hint">Chọn hiệu ứng ở <b>hàng nút ngay dưới khung quay</b> (mặc định <b>TikTok MJn85</b>: da trắng mịn, phủ sắc hồng ấm, má hồng và môi đỏ hồng hơn, thêm glow căng bóng). Thanh mức này chỉnh mạnh/nhẹ quanh hiệu ứng đã chọn — mức vừa (50%) là tự nhiên nhất. Tắt công tắc thì quay bằng hình camera gốc.</p>
           </div>
         </div>
         <div class="ctl" style="margin-top:16px">
@@ -619,6 +669,19 @@
         </div>
 
         <div class="countdown" id="countdown">3</div>
+      </div>
+
+      <!-- ===== hàng hiệu ứng làm đẹp: bấm chọn TRƯỚC khi quay, áp ngay lên hình xem trước ===== -->
+      <div class="fx-bar" id="fxBar">
+        <span class="fx-label">Hiệu ứng làm đẹp · bấm chọn trước khi quay</span>
+        <div class="fx-row" role="group" aria-label="Chọn hiệu ứng làm đẹp khi quay">
+          <button class="fx-btn" type="button" data-fx="off"><span class="fx-sw sw-off" aria-hidden="true"></span><span class="fx-name">Tắt</span></button>
+          <button class="fx-btn" type="button" data-fx="natural"><span class="fx-sw sw-natural" aria-hidden="true"></span><span class="fx-name">Tự nhiên</span></button>
+          <button class="fx-btn sel" type="button" data-fx="mjn85"><span class="fx-sw sw-mjn85" aria-hidden="true"></span><span class="fx-name">TikTok MJn85</span></button>
+          <button class="fx-btn" type="button" data-fx="peach"><span class="fx-sw sw-peach" aria-hidden="true"></span><span class="fx-name">Hồng đào</span></button>
+          <button class="fx-btn" type="button" data-fx="clear"><span class="fx-sw sw-clear" aria-hidden="true"></span><span class="fx-name">Sáng trong</span></button>
+          <button class="fx-btn" type="button" data-fx="bold"><span class="fx-sw sw-bold" aria-hidden="true"></span><span class="fx-name">Nổi bật</span></button>
+        </div>
       </div>
 
       <!-- ===== TRANSPORT ===== -->
@@ -842,6 +905,21 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         </div>
       </section>
 
+      <section class="card" id="recentCard">
+        <h3><span class="n">4</span> Video gần đây</h3>
+        <p class="hint">Video quay xong (và bản đã edit khi chị xuất) được <b>tự lưu ngay trên máy này</b> — giữ <b>tối đa 5 video mới nhất</b>, video cũ hơn sẽ tự được thay bằng video mới. Thoát app rồi mở lại link vẫn còn ở đây để xem lại và tải về. Video chỉ nằm trên thiết bị của chị, không gửi lên máy chủ nào; đổi máy hoặc xoá dữ liệu trình duyệt thì danh sách này sẽ mất.</p>
+        <p class="recent-meta" id="recentMeta"></p>
+        <div class="recent-empty" id="recentEmpty">Chưa có video nào được lưu. Quay xong một video là nó tự hiện ở đây.</div>
+        <div id="recentList"></div>
+        <div class="recent-player" id="recentPlayerWrap" hidden>
+          <video id="recentPlayer" controls playsinline></video>
+          <div class="dl">
+            <a id="recentDownload" href="#" download="video-gan-day.webm">⬇ Tải video này về</a>
+            <button id="recentCloseBtn" type="button">Đóng xem trước</button>
+          </div>
+        </div>
+      </section>
+
     </div>
   </div>
   </div><!-- /viewWork -->
@@ -874,7 +952,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
           <li>Đặt điện thoại/máy tính <b>ngang tầm mắt</b>, cách khoảng một cánh tay.</li>
           <li>Quay nơi <b>đủ sáng</b>, ánh sáng chiếu từ phía trước mặt.</li>
           <li>Chọn <b>kích thước video</b> ngay phía trên màn hình quay: <b>9:16</b> để đăng Reel/TikTok, <b>16:9</b> để đăng YouTube — chọn trước khi bấm quay.</li>
-          <li>Mở phần <b>Trang điểm · Làm đẹp khi quay</b> ở trên cùng trang Quay video (kiểu TikTok): da mịn, sáng hồng, mặt đầy đặn cân đối hơn — chỉnh mức vừa mắt là quay đẹp ngay, hiệu ứng có luôn trong video.</li>
+          <li><b>Hiệu ứng làm đẹp:</b> ngay dưới khung quay có hàng nút hiệu ứng — bấm chọn <b>trước khi quay</b>, hiệu ứng áp ngay lên hình đang xem và nằm luôn trong video. Mặc định là <b>TikTok MJn85</b> (da trắng mịn, má hồng, môi đỏ hồng); còn có Tự nhiên, Hồng đào, Sáng trong, Nổi bật và Tắt (mặt thật). Mức mạnh/nhẹ chỉnh thêm trong phần <b>Trang điểm · Làm đẹp khi quay</b> ở trên cùng trang.</li>
         </ul>
       </section>
 
@@ -902,11 +980,11 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         </div>
         <div class="faq">
           <b>Làm đẹp ở đây là gì?</b>
-          <p>Là bộ lọc kiểu TikTok chạy ngay trong lúc quay: làm mịn da, nâng sáng hồng hào và phóng nhẹ vùng mặt cho gương mặt đầy đặn, cân đối hơn. Chị thấy hiệu ứng ngay trên màn hình và nó nằm sẵn trong video quay ra. Ngoài ra phần Edit còn có thêm mẫu làm đẹp nhẹ áp vào bản xuất nếu chị muốn.</p>
+          <p>Là bộ lọc kiểu TikTok chạy ngay trong lúc quay: chọn hiệu ứng ở hàng nút dưới khung quay (mặc định <b>TikTok MJn85</b> — da trắng mịn, má hồng, môi đỏ hồng, glow căng bóng; ngoài ra có Tự nhiên, Hồng đào, Sáng trong, Nổi bật), máy làm mịn da, nâng sáng hồng hào và phóng nhẹ vùng mặt cho gương mặt đầy đặn, cân đối hơn. Chị thấy hiệu ứng ngay trên màn hình và nó nằm sẵn trong video quay ra. Ngoài ra phần Edit còn có thêm mẫu làm đẹp nhẹ áp vào bản xuất nếu chị muốn.</p>
         </div>
         <div class="faq">
           <b>Video lưu ở đâu?</b>
-          <p>Video chỉ nằm trên máy của chị sau khi bấm tải về. App không gửi video đi đâu cả.</p>
+          <p><b>5 video gần nhất</b> được app tự lưu ngay trên máy của chị, ở mục <b>Video gần đây</b> trong trang Quay video — thoát app rồi mở lại vẫn xem lại và tải về được, mỗi video ghi rõ giờ quay, khung 9:16 hay 16:9 và dung lượng. Muốn giữ lâu dài thì bấm <b>Tải về</b> để lưu hẳn vào máy. Video chỉ nằm trên thiết bị của chị, app không gửi lên máy chủ nào cả.</p>
         </div>
       </section>
     </div>
@@ -1354,21 +1432,58 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   }
   setRatio("916");
 
-  /* ----- B) làm đẹp khi quay kiểu TikTok ----- */
-  var recBeautyOn=true, recBeautyLevel=50;
+  /* ----- B) làm đẹp khi quay kiểu TikTok -----
+     Hàng hiệu ứng dưới khung quay: bấm chọn preset TRƯỚC khi quay, áp ngay
+     lên hình xem trước; bản ghi dùng đúng preset đang chọn vì quay từ chính
+     canvas này. Mỗi preset là một bộ thông số canvas riêng (mịn da / nâng
+     sáng / sắc hồng ấm / bão hoà vùng mặt / má hồng / glow / đầy đặn), và
+     thanh trượt "Mức làm đẹp" chỉnh mạnh–nhẹ quanh preset đó. */
+  var BEAUTY_PRESETS={
+    off:    null,
+    natural:{ label:"Tự nhiên",    smooth:[[3,0.16],[6,0.09]],           lift:0.05, warm:0.35, warmCol:"255,170,145", sat:0.05, faceSat:0.15, blush:0.10, glow:0.05, plump:0.06 },
+    mjn85:  { label:"TikTok MJn85", smooth:[[3,0.28],[6,0.18],[10,0.12]], lift:0.10, warm:0.80, warmCol:"255,148,132", sat:0.13, faceSat:0.38, blush:0.30, glow:0.13, plump:0.10 },
+    peach:  { label:"Hồng đào",     smooth:[[3,0.26],[6,0.17],[10,0.11]], lift:0.09, warm:0.95, warmCol:"255,128,140", sat:0.16, faceSat:0.46, blush:0.44, glow:0.12, plump:0.10 },
+    clear:  { label:"Sáng trong",   smooth:[[3,0.30],[6,0.20],[10,0.12]], lift:0.16, warm:0.25, warmCol:"255,190,175", sat:0.06, faceSat:0.18, blush:0.08, glow:0.19, plump:0.09 },
+    bold:   { label:"Nổi bật",      smooth:[[3,0.34],[6,0.22],[10,0.14]], lift:0.12, warm:0.90, warmCol:"255,140,128", sat:0.22, faceSat:0.55, blush:0.46, glow:0.16, plump:0.12 }
+  };
+  var recBeautyOn=true, recBeautyLevel=50, recBeautyPreset="mjn85";
   var recBeautyToggle=$("recBeautyToggle"), recBeautyRange=$("recBeautyRange");
+  function markFxSel(){
+    document.querySelectorAll(".fx-btn").forEach(function(b){
+      b.classList.toggle("sel", b.dataset.fx===recBeautyPreset);
+    });
+  }
   function syncRecBeauty(){
-    recBeautyOn=recBeautyToggle.checked;
+    recBeautyOn=recBeautyToggle.checked && recBeautyPreset!=="off";
     recBeautyLevel=parseInt(recBeautyRange.value,10)||0;
     $("recBeautyOut").textContent=recBeautyRange.value+"%";
     var f=$("featRecBeauty");
     f.classList.toggle("off", !recBeautyOn);
     f.classList.toggle("on", recBeautyOn);
     f.querySelector(".feat-state").textContent = recBeautyOn ? "Đang bật" : "Đang tắt";
-    $("beautyAccMeta").textContent = recBeautyOn ? "Đang bật · mức "+recBeautyLevel+"%" : "Đang tắt";
+    var p=BEAUTY_PRESETS[recBeautyPreset];
+    $("beautyAccMeta").textContent = recBeautyOn && p ? p.label+" · mức "+recBeautyLevel+"%" : "Đang tắt";
   }
-  recBeautyToggle.addEventListener("change", syncRecBeauty);
+  function setBeautyPreset(name){
+    recBeautyPreset=name;
+    if(name==="off"){ recBeautyToggle.checked=false; }
+    else { recBeautyToggle.checked=true; }
+    markFxSel();
+    syncRecBeauty();
+    var p=BEAUTY_PRESETS[name];
+    toast(name==="off" ? "Đã tắt làm đẹp — quay bằng mặt thật" : "Đã chọn hiệu ứng "+(p?p.label:name)+" — bấm quay là dùng hiệu ứng này");
+  }
+  $("fxBar").addEventListener("click", function(e){
+    var b=e.target.closest(".fx-btn"); if(!b) return;
+    setBeautyPreset(b.dataset.fx);
+  });
+  recBeautyToggle.addEventListener("change", function(){
+    if(!this.checked){ recBeautyPreset="off"; markFxSel(); }
+    else if(recBeautyPreset==="off"){ recBeautyPreset="mjn85"; markFxSel(); }
+    syncRecBeauty();
+  });
   recBeautyRange.addEventListener("input", syncRecBeauty);
+  markFxSel();
   syncRecBeauty();
 
   /* ----- accordion Trang điểm: mặc định thu gọn, bấm tiêu đề mới xổ ra ----- */
@@ -1392,41 +1507,113 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     sctx.drawImage(blurCanvas, 0, 0, W, H);
     sctx.restore();
   }
+  /* ----- hiệu năng: máy yếu thì tự bớt lớp xử lý -----
+     Đo nhịp khung hình thực tế trong vòng vẽ; khung càng chậm, perfTier
+     càng tăng và các lớp nặng (mịn da lớp 3, bão hoà vùng mặt, glow) lần
+     lượt được bỏ qua để hình vẫn mượt, không giật thấy rõ. */
+  var perfTier=0, perfEma=16, perfCool=0, perfLast=0;
+
+  function faceCenterY(H){ return ratioState.key==="169" ? H*0.42 : H*0.34; }
+
+  // Tăng bão hoà + sáng riêng vùng mặt (môi/má đỏ hồng hơn): chép khung hình
+  // qua canvas tạm với bộ lọc mạnh hơn, che mềm bằng vòng tròn mờ dần.
+  function faceSatPass(W, H, k, strength){
+    if(warpCanvas.width!==W || warpCanvas.height!==H){ warpCanvas.width=W; warpCanvas.height=H; }
+    var cx=W/2, cy=faceCenterY(H), r=Math.min(W,H)*0.60;
+    wctx.save();
+    wctx.clearRect(0,0,W,H);
+    try{ wctx.filter="saturate("+r2(1+strength*k)+") brightness("+r2(1+0.05*k)+")"; }catch(e){}
+    wctx.drawImage(stageCanvas, 0, 0);
+    try{ wctx.filter="none"; }catch(e){}
+    wctx.restore();
+    wctx.globalCompositeOperation="destination-in";
+    var g=wctx.createRadialGradient(cx,cy,r*0.25, cx,cy,r);
+    g.addColorStop(0, "rgba(0,0,0,0.9)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    wctx.fillStyle=g;
+    wctx.fillRect(0,0,W,H);
+    wctx.globalCompositeOperation="source-over";
+    sctx.drawImage(warpCanvas, 0, 0);
+  }
+
+  // Má hồng: hai vệt gradient hồng mềm ở vùng má (hai bên, hơi dưới tâm mặt),
+  // alpha mờ dần ra mép nên hoà vào da tự nhiên.
+  function blushPass(W, H, maxAlpha){
+    var m=Math.min(W,H), cy=faceCenterY(H);
+    var r=m*0.17, dy=cy+m*0.11, dx=m*0.17;
+    sctx.save();
+    [W/2-dx, W/2+dx].forEach(function(x){
+      var g=sctx.createRadialGradient(x,dy,0, x,dy,r);
+      g.addColorStop(0, "rgba(255,102,138,"+maxAlpha.toFixed(3)+")");
+      g.addColorStop(0.55, "rgba(255,120,150,"+(maxAlpha*0.45).toFixed(3)+")");
+      g.addColorStop(1, "rgba(255,120,150,0)");
+      sctx.fillStyle=g;
+      sctx.fillRect(x-r, dy-r, r*2, r*2);
+    });
+    sctx.restore();
+  }
+
+  // Glow căng bóng: phủ bản mờ của chính khung hình theo kiểu screen blend.
+  function glowPass(W, H, alpha){
+    var bw=Math.max(2, Math.round(W/8)), bh=Math.max(2, Math.round(H/8));
+    if(blurCanvas.width!==bw || blurCanvas.height!==bh){ blurCanvas.width=bw; blurCanvas.height=bh; }
+    bctx.drawImage(stageCanvas, 0, 0, bw, bh);
+    sctx.save();
+    sctx.globalCompositeOperation="screen";
+    sctx.globalAlpha=alpha;
+    sctx.drawImage(blurCanvas, 0, 0, W, H);
+    sctx.restore();
+  }
+
+  // Mặt đầy đặn, cân đối hơn: phóng nhẹ vùng trung tâm phía trên (vùng mặt
+  // thường ở đó), mép mờ dần theo vòng tròn nên không méo hình lộ liễu.
+  function facePlumpPass(W, H, k, amount){
+    var s=1+amount*k;
+    if(s<=1.001) return;
+    if(warpCanvas.width!==W || warpCanvas.height!==H){ warpCanvas.width=W; warpCanvas.height=H; }
+    var cx=W/2, cy=faceCenterY(H);
+    wctx.save();
+    wctx.clearRect(0,0,W,H);
+    wctx.translate(cx,cy); wctx.scale(s,s); wctx.translate(-cx,-cy);
+    wctx.drawImage(stageCanvas, 0, 0);
+    wctx.restore();
+    wctx.globalCompositeOperation="destination-in";
+    var r=Math.min(W,H)*0.62;
+    var g=wctx.createRadialGradient(cx,cy,r*0.30, cx,cy,r);
+    g.addColorStop(0, "rgba(0,0,0,1)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    wctx.fillStyle=g;
+    wctx.fillRect(0,0,W,H);
+    wctx.globalCompositeOperation="source-over";
+    sctx.drawImage(warpCanvas, 0, 0);
+  }
+
   function applyRecBeauty(W, H){
+    var p=BEAUTY_PRESETS[recBeautyPreset];
+    if(!p) return;
     var k=recBeautyLevel/100;
     if(k<=0) return;
-    smoothPass(3, 0.20*k);
-    smoothPass(6, 0.12*k);
-    // Nâng sáng + hồng hào màu da
+    // Mịn da nhiều lớp (lớp thứ 3 là lớp nặng — máy yếu thì bỏ qua)
+    p.smooth.forEach(function(s, i){
+      if(i>=2 && perfTier>=1) return;
+      smoothPass(s[0], s[1]*k);
+    });
+    facePlumpPass(W, H, k, p.plump);
+    if(perfTier<1 && p.faceSat>0) faceSatPass(W, H, k, p.faceSat);
+    // Phủ sắc hồng ấm toàn khung + nâng sáng mềm kiểu filter
     sctx.save();
     sctx.globalCompositeOperation="soft-light";
-    sctx.fillStyle="rgba(255,170,145,"+(0.6*k).toFixed(3)+")";
+    sctx.fillStyle="rgba("+p.warmCol+","+Math.min(1, p.warm*k).toFixed(3)+")";
     sctx.fillRect(0,0,W,H);
     sctx.globalCompositeOperation="overlay";
-    sctx.fillStyle="rgba(255,255,255,"+(0.10*k).toFixed(3)+")";
+    sctx.fillStyle="rgba(255,240,235,"+(p.lift*1.3*k).toFixed(3)+")";
+    sctx.fillRect(0,0,W,H);
+    sctx.globalCompositeOperation="screen";
+    sctx.fillStyle="rgba(255,198,188,"+(0.07*k).toFixed(3)+")";
     sctx.fillRect(0,0,W,H);
     sctx.restore();
-    // Mặt đầy đặn, cân đối hơn: phóng nhẹ vùng trung tâm phía trên (vùng mặt
-    // thường ở đó), mép mờ dần theo vòng tròn nên không méo hình lộ liễu.
-    var s=1+0.09*k;
-    if(s>1.001){
-      if(warpCanvas.width!==W || warpCanvas.height!==H){ warpCanvas.width=W; warpCanvas.height=H; }
-      var cx=W/2, cy=(ratioState.key==="169" ? H*0.42 : H*0.34);
-      wctx.save();
-      wctx.clearRect(0,0,W,H);
-      wctx.translate(cx,cy); wctx.scale(s,s); wctx.translate(-cx,-cy);
-      wctx.drawImage(stageCanvas, 0, 0);
-      wctx.restore();
-      wctx.globalCompositeOperation="destination-in";
-      var r=Math.min(W,H)*0.62;
-      var g=wctx.createRadialGradient(cx,cy,r*0.30, cx,cy,r);
-      g.addColorStop(0, "rgba(0,0,0,1)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      wctx.fillStyle=g;
-      wctx.fillRect(0,0,W,H);
-      wctx.globalCompositeOperation="source-over";
-      sctx.drawImage(warpCanvas, 0, 0);
-    }
+    if(perfTier<2 && p.glow>0) glowPass(W, H, p.glow*k);
+    if(p.blush>0) blushPass(W, H, p.blush*k);
   }
 
   /* ----- vòng lặp vẽ: camera -> canvas (xem trước + nguồn quay) ----- */
@@ -1443,6 +1630,13 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   function drawFrame(){
     if(!drawRunning) return;
     requestAnimationFrame(drawFrame);
+    // Đo nhịp khung: nếu khung hình chậm kéo dài thì tăng perfTier để vòng
+    // làm đẹp tự bớt lớp xử lý (xem applyRecBeauty).
+    var nowT=performance.now();
+    if(perfLast){ var dtF=nowT-perfLast; if(dtF>0 && dtF<250) perfEma=perfEma*0.94+dtF*0.06; }
+    perfLast=nowT;
+    if(perfCool>0) perfCool--;
+    else if(perfEma>46 && perfTier<2){ perfTier++; perfCool=150; perfEma=34; }
     var v=camVideo;
     if(!stream || v.readyState<2 || !v.videoWidth) return;
     var W=stageCanvas.width, H=stageCanvas.height;
@@ -1466,9 +1660,13 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     var fw=vw*sc, fh=vh*sc;
     var bf=beautyCss();
     if(recBeautyOn && recBeautyLevel>0){
-      // Thêm tương phản + tươi màu nhẹ cho hình sắc nét hơn (bù lớp mịn da)
+      // Nâng sáng + tươi màu theo đúng preset đang chọn, kèm tương phản nhẹ
+      // cho hình sắc nét hơn (bù lớp mịn da)
       var bk=recBeautyLevel/100;
-      var extra="contrast("+r2(1+0.05*bk)+") saturate("+r2(1+0.04*bk)+")";
+      var bp=BEAUTY_PRESETS[recBeautyPreset];
+      var extra= bp
+        ? "brightness("+r2(1+bp.lift*0.6*bk)+") contrast("+r2(1+0.05*bk)+") saturate("+r2(1+bp.sat*bk)+")"
+        : "contrast("+r2(1+0.05*bk)+") saturate("+r2(1+0.04*bk)+")";
       bf = (bf==="none") ? extra : bf+" "+extra;
     }
     sctx.save();
@@ -1555,6 +1753,9 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     dl.download="video-nhac-chu."+ext;
     dl.textContent="⬇ Tải video gốc về điện thoại ngay (."+ext+")";
     $("resultMeta").textContent="Thời lượng: "+fmt2((Date.now()-recStart)/1000)+" · Dung lượng: "+(blob.size/1048576).toFixed(1)+" MB · Định dạng: "+ext.toUpperCase()+" · Khung hình: "+lastRecRatio.label+" ("+lastRecRatio.w+"×"+lastRecRatio.h+")";
+    if(blob.size>0){
+      saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:lastRecRatio.w, height:lastRecRatio.h, kind:"goc", ext:ext });
+    }
     resetEdit();
     $("resultCard").classList.add("show");
     $("resultCard").scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -1814,6 +2015,9 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         a.href=url; a.download="video-da-edit."+ext;
         a.textContent="⬇ Tải video đã edit về điện thoại (."+ext+" · "+(blob.size/1048576).toFixed(1)+" MB)";
         a.hidden=false;
+        if(blob.size>0){
+          saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:W, height:H, kind:"edit", ext:ext });
+        }
         $("exportFill").style.width="100%";
         status.textContent="Xuất xong! Bấm nút tải bên dưới để lưu bản đã edit về điện thoại.";
         finish(true);
@@ -1877,6 +2081,204 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     }
   });
 
+  /* =====================================================================
+     VIDEO GẦN ĐÂY — lưu bằng IndexedDB ngay trên thiết bị người dùng.
+     Mỗi lần quay xong (và mỗi lần xuất bản edit xong) tự lưu 1 bản, giữ
+     TỐI ĐA 5 video mới nhất — quá 5 thì tự xoá video cũ nhất. Video không
+     rời khỏi máy người dùng. Mọi lỗi lưu (hết bộ nhớ, trình duyệt chặn…)
+     đều được nuốt gọn: quay + tải về vẫn chạy bình thường, chỉ báo nhẹ.
+     ===================================================================== */
+  var RECENT_MAX = 5;
+  var IDB_NAME = "hannahedit-videos";
+  var IDB_STORE = "videos";
+  var recentPlayUrl = null;
+  var recentPlayId = null;
+
+  function idbOpen(){
+    return new Promise(function(resolve, reject){
+      if(!window.indexedDB){ reject(new Error("no-idb")); return; }
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains(IDB_STORE)){
+          db.createObjectStore(IDB_STORE, { keyPath:"id" });
+        }
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error("idb-open")); };
+      req.onblocked = function(){ reject(new Error("idb-blocked")); };
+    });
+  }
+  function idbTx(mode, fn){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, mode);
+        var store = tx.objectStore(IDB_STORE);
+        var out;
+        try{ out = fn(store); }catch(e){ reject(e); return; }
+        tx.oncomplete = function(){ try{ db.close(); }catch(e){} resolve(out && out._value !== undefined ? out._value : out); };
+        tx.onerror = function(){ try{ db.close(); }catch(e){} reject(tx.error || new Error("idb-tx")); };
+        tx.onabort = function(){ try{ db.close(); }catch(e){} reject(tx.error || new Error("idb-abort")); };
+      });
+    });
+  }
+  function idbGetAll(){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, "readonly");
+        var req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = function(){
+          try{ db.close(); }catch(e){}
+          var arr = req.result || [];
+          arr.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+          resolve(arr);
+        };
+        req.onerror = function(){ try{ db.close(); }catch(e){} reject(req.error || new Error("idb-getall")); };
+      });
+    });
+  }
+  function fmtBytes(n){
+    if(!n && n!==0) return "";
+    if(n < 1024) return n + " B";
+    if(n < 1048576) return (n/1024).toFixed(0) + " KB";
+    return (n/1048576).toFixed(1).replace(".", ",") + " MB";
+  }
+  function fmtWhen(ts){
+    try{
+      return new Date(ts).toLocaleString("vi-VN", { hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit", year:"numeric" });
+    }catch(e){ return ""; }
+  }
+  function saveRecentVideo(blob, meta){
+    // Không bao giờ ném lỗi ra ngoài: lưu hỏng thì chỉ báo nhẹ.
+    if(!blob || !blob.size) return;
+    meta = meta || {};
+    var rec = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+      blob: blob,
+      createdAt: Date.now(),
+      ratioLabel: meta.ratioLabel || "",
+      width: meta.width || 0,
+      height: meta.height || 0,
+      kind: meta.kind || "goc",
+      ext: meta.ext || ((blob.type||"").indexOf("mp4")>=0 ? "mp4" : "webm")
+    };
+    idbTx("readwrite", function(store){ store.put(rec); })
+      .then(function(){ return idbGetAll(); })
+      .then(function(all){
+        // Quá 5 video: xoá các video cũ nhất (cuối danh sách đã sắp xếp mới → cũ).
+        var extra = all.slice(RECENT_MAX);
+        if(!extra.length) return null;
+        return idbTx("readwrite", function(store){
+          extra.forEach(function(r){ store.delete(r.id); });
+        });
+      })
+      .then(function(){
+        renderRecentVideos();
+        toast("Đã lưu vào mục Video gần đây trên máy này");
+      })
+      .catch(function(){
+        toast("Không lưu được bản gần đây (có thể bộ nhớ máy đã đầy) — video vẫn tải về bình thường nhé");
+      });
+  }
+  function closeRecentPlayer(){
+    var v = $("recentPlayer");
+    try{ v.pause(); }catch(e){}
+    v.removeAttribute("src"); try{ v.load(); }catch(e){}
+    if(recentPlayUrl){ URL.revokeObjectURL(recentPlayUrl); recentPlayUrl = null; }
+    recentPlayId = null;
+    $("recentPlayerWrap").hidden = true;
+  }
+  function playRecent(rec){
+    closeRecentPlayer();
+    if(!rec.blob) return;
+    recentPlayUrl = URL.createObjectURL(rec.blob);
+    recentPlayId = rec.id;
+    var v = $("recentPlayer");
+    v.src = recentPlayUrl;
+    var a = $("recentDownload");
+    a.href = recentPlayUrl;
+    a.download = "video-gan-day." + (rec.ext || "webm");
+    $("recentPlayerWrap").hidden = false;
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+    $("recentPlayerWrap").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  function downloadRecent(rec){
+    if(!rec.blob) return;
+    var url = URL.createObjectURL(rec.blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "video-gan-day." + (rec.ext || "webm");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function deleteRecent(rec, btn){
+    btn.disabled = true;
+    idbTx("readwrite", function(store){ store.delete(rec.id); })
+      .then(function(){
+        if(recentPlayId === rec.id) closeRecentPlayer();
+        renderRecentVideos();
+        toast("Đã xoá video khỏi mục Video gần đây");
+      })
+      .catch(function(){
+        btn.disabled = false;
+        toast("Chưa xoá được video này — chị thử lại giúp nhé");
+      });
+  }
+  function renderRecentVideos(){
+    var list = $("recentList"), empty = $("recentEmpty"), meta = $("recentMeta");
+    if(!list) return;
+    idbGetAll().then(function(all){
+      list.innerHTML = "";
+      var total = 0;
+      all.forEach(function(r){ total += (r.blob && r.blob.size) || 0; });
+      empty.hidden = all.length > 0;
+      meta.innerHTML = all.length
+        ? "Đang lưu <b>" + all.length + "/" + RECENT_MAX + " video</b> · Tổng dung lượng: <b>" + fmtBytes(total) + "</b>"
+        : "";
+      all.forEach(function(rec){
+        var item = document.createElement("div");
+        item.className = "recent-item";
+        var info = document.createElement("div");
+        info.className = "recent-info";
+        var title = document.createElement("b");
+        title.textContent = rec.kind === "edit" ? "Video đã edit" : "Video gốc";
+        var sub = document.createElement("span");
+        var bits = [];
+        if(rec.createdAt) bits.push("Quay lúc " + fmtWhen(rec.createdAt));
+        if(rec.ratioLabel) bits.push("Khung " + rec.ratioLabel);
+        if(rec.blob && rec.blob.size) bits.push(fmtBytes(rec.blob.size));
+        sub.textContent = bits.join(" · ");
+        info.appendChild(title); info.appendChild(sub);
+        var actions = document.createElement("div");
+        actions.className = "recent-actions";
+        var bView = document.createElement("button");
+        bView.type = "button"; bView.className = "mini-btn"; bView.textContent = "▶ Xem";
+        bView.addEventListener("click", function(){ playRecent(rec); });
+        var bDl = document.createElement("button");
+        bDl.type = "button"; bDl.className = "mini-btn"; bDl.textContent = "⬇ Tải về";
+        bDl.addEventListener("click", function(){ downloadRecent(rec); });
+        var bDel = document.createElement("button");
+        bDel.type = "button"; bDel.className = "mini-btn"; bDel.textContent = "Xoá";
+        bDel.addEventListener("click", function(){ deleteRecent(rec, bDel); });
+        actions.appendChild(bView); actions.appendChild(bDl); actions.appendChild(bDel);
+        item.appendChild(info); item.appendChild(actions);
+        list.appendChild(item);
+      });
+    }).catch(function(){
+      // IndexedDB không dùng được trên trình duyệt này: hiện trạng thái trống, không làm phiền thêm.
+      empty.hidden = false;
+      meta.textContent = "";
+    });
+  }
+  $("recentCloseBtn").addEventListener("click", closeRecentPlayer);
+  $("recentDownload").addEventListener("click", function(e){
+    // Video đang xem trước thuộc diện đã quay xong trước đó; cổng đăng nhập
+    // chỉ áp cho video mới nhất ở thẻ kết quả, nên ở đây tải thẳng.
+    if(!recentPlayUrl) e.preventDefault();
+  });
+
   /* ---------- tabs: work / guide ---------- */
   function showView(guide){
     $("viewWork").hidden = guide;
@@ -1896,6 +2298,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   currentVideoIndex = getVideoCount();
   updateGreeting();
   flushLeadQueue();
+  renderRecentVideos();
   shade.style.opacity = shadeRange.value/100;
   renderScript();
   window.addEventListener("resize", function(){ clampOffset(); drawProgress(); });
