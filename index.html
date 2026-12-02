@@ -414,6 +414,41 @@
   .switch input:checked + .sw-track{background:var(--accent);border-color:var(--accent)}
   .switch input:checked + .sw-track::after{left:26px;background:var(--accent-ink)}
   .switch input:focus-visible + .sw-track{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- greeting in header (after one-time login) ---------- */
+  .user-greet{
+    margin-left:auto;flex:none;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:13.5px;font-weight:700;color:var(--muted);padding-top:4px;
+  }
+  .user-greet b{color:var(--accent)}
+  @media (max-width:560px){ .user-greet{font-size:12.5px;max-width:36vw} }
+
+  /* ---------- one-time login gate (name + email, no password) ---------- */
+  .login-overlay{
+    position:fixed;inset:0;z-index:90;background:rgba(10,4,14,.68);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .login-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    width:100%;max-width:430px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);
+    max-height:92vh;overflow:auto;
+  }
+  .login-card h2{margin:0 0 8px;font-size:22px;line-height:1.3}
+  .login-card .lead{margin:0;font-size:16px;line-height:1.65;color:var(--muted)}
+  .login-card .lead b{color:var(--text)}
+  .login-card label{display:block;font-size:16px;font-weight:700;margin:16px 0 6px}
+  .login-card input{
+    width:100%;min-height:50px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);padding:12px 13px;font:inherit;font-size:17px;
+  }
+  .login-card input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .login-error{margin:12px 0 0;font-size:15.5px;font-weight:700;color:var(--red);line-height:1.5}
+  .login-submit{width:100%;margin-top:18px;min-height:54px;font-size:17.5px}
+  .login-note{margin:12px 0 0;font-size:13.5px;line-height:1.55;color:var(--faint);text-align:center}
+  .login-later{
+    display:block;margin:10px auto 0;background:none;border:none;color:var(--muted);
+    font-size:15px;font-weight:600;text-decoration:underline;min-height:40px;padding:6px 12px;
+  }
 </style>
 </head>
 <body>
@@ -425,6 +460,7 @@
       <h1><span class="gold">Hannah</span>Edit</h1>
       <p class="slogan">Quay dễ – Edit đẹp – Sáng tạo mỗi ngày</p>
     </div>
+    <span class="user-greet" id="userGreeting" hidden></span>
   </header>
 
   <nav class="tabbar" aria-label="Chuyển trang">
@@ -802,11 +838,40 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   </div>
 </div>
 
+<div class="login-overlay" id="loginOverlay" hidden>
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">Đăng nhập để dùng tiếp miễn phí</h2>
+    <p class="lead">Bạn đã hoàn thành <b>2 video miễn phí</b> rồi. Chỉ cần đăng nhập <b>1 lần duy nhất</b> bằng họ tên và email — <b>không cần mật khẩu</b>, app sẽ nhớ luôn trên thiết bị này và không hỏi lại. Đăng nhập xong, bạn quay tiếp <b>không giới hạn</b> và nhận thêm <b>mẫu kịch bản hay</b> qua email.</p>
+    <form id="loginForm" novalidate>
+      <label for="loginName">Họ và tên</label>
+      <input id="loginName" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa" />
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="Ví dụ: hoa@gmail.com" />
+      <p class="login-error" id="loginError" hidden></p>
+      <button class="btn-primary login-submit" type="submit">Đăng nhập &amp; dùng tiếp</button>
+    </form>
+    <p class="login-note">Email chỉ dùng để gửi mẫu kịch bản và hỗ trợ bạn dùng app tốt hơn.</p>
+    <button class="login-later" id="loginLater" type="button">Để sau</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){
   "use strict";
+
+  /* =====================================================================
+     THU LEAD — ĐIỀN ENDPOINT VÀO ĐÂY KHI CÓ:
+     Dán link endpoint nhận đăng nhập (Google Apps Script / webhook…) vào
+     giữa hai dấu ngoặc kép của LEAD_ENDPOINT. App sẽ POST JSON
+     { name, email, login_at, video_count, source } tới địa chỉ đó mỗi khi
+     có người đăng nhập. Để trống "" thì app vẫn cho đăng nhập dùng tiếp
+     bình thường, lead được giữ trong localStorage (hàng chờ "leads_queue")
+     và tự gửi bù vào lần mở app sau khi đã điền endpoint.
+     ===================================================================== */
+  var LEAD_ENDPOINT = "";
+
   var $ = function(id){ return document.getElementById(id); };
 
   var camVideo=$("camVideo"), noCam=$("noCam"), camErr=$("camErr"),
@@ -842,6 +907,111 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     sec=Math.max(0,Math.floor(sec));
     return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
   }
+
+  /* ---------- one-time login gate: 2 free videos, then name + email ---------- */
+  var FREE_VIDEO_LIMIT = 2;
+  var LS_USER_KEY = "user_profile";   // { name, email, login_at }
+  var LS_COUNT_KEY = "video_count";   // số video đã quay xong (có file để tải)
+  var LS_QUEUE_KEY = "leads_queue";   // hàng chờ lead chưa gửi được lên endpoint
+  var currentVideoIndex = 0;          // thứ tự của video đang hiện ở thẻ kết quả
+  var pendingAction = null;           // "record" | "downloadLink" | "editedDownload"
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function getUser(){
+    try{ var u=JSON.parse(lsGet(LS_USER_KEY)||"null"); return (u && u.email) ? u : null; }catch(e){ return null; }
+  }
+  function isLoggedIn(){ return !!getUser(); }
+  function getVideoCount(){
+    var n=parseInt(lsGet(LS_COUNT_KEY)||"0",10);
+    return isNaN(n) || n<0 ? 0 : n;
+  }
+  function incrementVideoCount(){
+    var n=getVideoCount()+1;
+    lsSet(LS_COUNT_KEY, String(n));
+    return n;
+  }
+  function readQueue(){
+    try{ var q=JSON.parse(lsGet(LS_QUEUE_KEY)||"[]"); return Array.isArray(q)? q : []; }catch(e){ return []; }
+  }
+  function queueLead(lead){
+    var q=readQueue(); q.push(lead); lsSet(LS_QUEUE_KEY, JSON.stringify(q));
+  }
+  function postLead(lead){
+    // Returns a Promise<boolean>: true = endpoint đã nhận, false = cần giữ lại ở hàng chờ.
+    if(!LEAD_ENDPOINT) return Promise.resolve(false);
+    try{
+      return fetch(LEAD_ENDPOINT,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(lead)
+      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
+    }catch(e){ return Promise.resolve(false); }
+  }
+  function sendLead(lead){
+    // Lỗi mạng / chưa có endpoint KHÔNG bao giờ chặn người dùng: giữ lead vào hàng chờ.
+    postLead(lead).then(function(sent){ if(!sent) queueLead(lead); });
+  }
+  function flushLeadQueue(){
+    // Mở app mà đã có endpoint thì gửi bù các lead còn chờ.
+    if(!LEAD_ENDPOINT) return;
+    var q=readQueue(); if(!q.length) return;
+    lsSet(LS_QUEUE_KEY, "[]");
+    q.forEach(function(lead){
+      postLead(lead).then(function(sent){ if(!sent) queueLead(lead); });
+    });
+  }
+  function updateGreeting(){
+    var u=getUser(), el=$("userGreeting");
+    if(u && u.name){
+      el.innerHTML="Xin chào, <b></b>";
+      el.querySelector("b").textContent=u.name;
+      el.hidden=false;
+    } else el.hidden=true;
+  }
+  function showLoginModal(){
+    $("loginError").hidden=true;
+    $("loginOverlay").hidden=false;
+    setTimeout(function(){ $("loginName").focus(); },60);
+  }
+  function hideLoginModal(){
+    $("loginOverlay").hidden=true;
+    pendingAction=null;
+  }
+  function needsLoginForCurrentVideo(){
+    return !isLoggedIn() && currentVideoIndex>FREE_VIDEO_LIMIT;
+  }
+  $("loginLater").addEventListener("click", hideLoginModal);
+  $("loginOverlay").addEventListener("click", function(e){ if(e.target===this) hideLoginModal(); });
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=$("loginName").value.trim().replace(/\s+/g," ");
+    var email=$("loginEmail").value.trim();
+    var err=$("loginError");
+    function fail(msg){ err.textContent=msg; err.hidden=false; }
+    if(name.length<2){ fail("Bạn nhập họ tên giúp nhé."); $("loginName").focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fail("Email chưa đúng định dạng — bạn kiểm tra lại giúp nhé (ví dụ: hoa@gmail.com)."); $("loginEmail").focus(); return; }
+    err.hidden=true;
+    var lead={ name:name, email:email, login_at:new Date().toISOString(), video_count:getVideoCount(), source:"HannahEdit" };
+    lsSet(LS_USER_KEY, JSON.stringify({ name:name, email:email, login_at:lead.login_at }));
+    sendLead(lead);
+    var act=pendingAction;
+    hideLoginModal();
+    updateGreeting();
+    toast("Đăng nhập thành công! Từ giờ bạn dùng không giới hạn, không cần đăng nhập lại.");
+    if(act==="record"){ setTimeout(function(){ recBtn.click(); },350); }
+    else if(act==="downloadLink" || act==="editedDownload"){ setTimeout(function(){ $(act).click(); },350); }
+  });
+  // Cổng tải: bấm tải video vượt quá hạn mức miễn phí mà chưa đăng nhập thì mời đăng nhập trước.
+  ["downloadLink","editedDownload"].forEach(function(id){
+    $(id).addEventListener("click", function(e){
+      if(needsLoginForCurrentVideo()){
+        e.preventDefault();
+        pendingAction=id;
+        showLoginModal();
+      }
+    });
+  });
 
   /* ---------- script -> track ---------- */
   function maxOffset(){
@@ -1116,6 +1286,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     recChip.hidden=true;
     var type = recorder.mimeType || "video/webm";
     var blob = new Blob(chunks,{type:type});
+    if(blob.size>0){ currentVideoIndex = incrementVideoCount(); }
     if(lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
     lastBlobUrl = URL.createObjectURL(blob);
     var ext = type.indexOf("mp4")>=0 ? "mp4" : "webm";
@@ -1135,6 +1306,11 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   }
   recBtn.addEventListener("click", function(){
     if(recorder && recorder.state==="recording"){ stopRecording(); return; }
+    if(!isLoggedIn() && getVideoCount()>=FREE_VIDEO_LIMIT){
+      pendingAction="record";
+      showLoginModal();
+      return;
+    }
     if(!stream){ toast("Chị bật camera trước đã nhé"); startCamera(); return; }
     if($("countdownChk").checked){
       var n=3; countdownEl.textContent=n; countdownEl.classList.add("show");
@@ -1465,6 +1641,9 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   $("goWorkBtn").addEventListener("click", function(){ showView(false); });
 
   /* ---------- init ---------- */
+  currentVideoIndex = getVideoCount();
+  updateGreeting();
+  flushLeadQueue();
   shade.style.opacity = shadeRange.value/100;
   renderScript();
   window.addEventListener("resize", function(){ clampOffset(); drawProgress(); });
