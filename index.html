@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:," />
+<title>Máy Nhắc Chữ Quay Video</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0b0d10;
+    --panel:#15181d;
+    --panel-2:#1c2027;
+    --panel-3:#242933;
+    --line:#2b313d;
+    --text:#f2f4f7;
+    --muted:#9aa3b2;
+    --faint:#6b7484;
+    --accent:#00c2a8; /* CapCut teal */
+    --accent-ink:#04211c;
+    --red:#ff3b4e;
+    --amber:#ffb020;
+    --radius:14px;
+    --stage-bg:#000;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      color-scheme: light;
+      --bg:#eef0f3;
+      --panel:#ffffff;
+      --panel-2:#f4f6f8;
+      --panel-3:#e9edf1;
+      --line:#dde2e9;
+      --text:#14181f;
+      --muted:#5b6575;
+      --faint:#8a94a5;
+      --accent:#00a98f;
+      --accent-ink:#ffffff;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:16px;
+  }
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:36px}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .app{max-width:1180px;margin:0 auto;padding:10px 12px 28px;display:flex;flex-direction:column;gap:12px}
+
+  /* ---------- top status strip ---------- */
+  .topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--panel);border:1px solid var(--line);
+    padding:7px 12px;border-radius:999px;font-size:14px;color:var(--muted);font-weight:600;
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+  .chip.on .dot{background:var(--accent)}
+  .chip.rec{color:#fff;background:var(--red);border-color:var(--red)}
+  .chip.rec .dot{background:#fff;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){.chip.rec .dot{animation:none}}
+  .topbar .spacer{flex:1}
+  .ghost-btn{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .ghost-btn:active{transform:scale(.97)}
+
+  /* ---------- main tabs: work vs guide ---------- */
+  .tabbar{
+    position:sticky;top:8px;z-index:40;display:flex;gap:6px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;
+    box-shadow:0 6px 20px rgba(0,0,0,.18);
+  }
+  .tab-btn{
+    flex:1;border:none;background:transparent;color:var(--muted);border-radius:10px;
+    font-size:17px;font-weight:800;padding:12px 8px;min-height:52px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .tab-btn svg{width:19px;height:19px;flex:none}
+  .tab-btn.sel{background:var(--accent);color:var(--accent-ink)}
+  @media (prefers-color-scheme: light){.tab-btn.sel{color:#fff}}
+  .tab-btn:active{transform:scale(.98)}
+
+  /* ---------- guide view ---------- */
+  .guide-wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .guide-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .guide-card h2{margin:0 0 6px;font-size:20px}
+  .guide-card h3{margin:16px 0 6px;font-size:17px}
+  .guide-card h3:first-of-type{margin-top:4px}
+  .guide-card p,.guide-card li{font-size:16.5px;line-height:1.7;color:var(--muted)}
+  .guide-card b{color:var(--text)}
+  .guide-card ol,.guide-card ul{margin:6px 0 0;padding-left:20px}
+  .guide-card li{margin:5px 0}
+  .guide-steps{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .gstep{display:flex;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .gstep .gn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:14px}
+  @media (prefers-color-scheme: light){.gstep .gn{color:#fff}}
+  .gstep p{margin:2px 0 0}
+  .gstep b.t{display:block;font-size:17px;color:var(--text)}
+  .faq{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+  .faq:first-of-type{border-top:none;padding-top:0;margin-top:4px}
+  .faq p{margin:4px 0 0}
+  .guide-cta{width:100%;min-height:54px;font-size:17px}
+  .faq b{font-size:16.5px}
+
+  /* ---------- touch & small-screen comfort ---------- */
+  @media (pointer:coarse){
+    .mini-btn,.ghost-btn{min-height:44px}
+    .seg button{min-height:42px}
+    .icon-btn{width:44px;height:44px}
+    input[type="range"]{height:36px}
+  }
+  @media (max-width:560px){
+    .app{padding:8px 8px 24px}
+    .transport .row{flex-wrap:wrap}
+    .time-read{min-width:44px}
+    .toggles{grid-template-columns:1fr}
+    .tab-btn{font-size:16px}
+  }
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;background:var(--stage-bg);border-radius:18px;overflow:hidden;
+    aspect-ratio:9/16;max-height:min(72vh,760px);margin:0 auto;width:100%;max-width:430px;
+    border:1px solid var(--line);
+  }
+  @media (min-width:860px){
+    .layout{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:16px;align-items:start}
+    .stage{max-width:none}
+  }
+  .stage video.cam{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;
+  }
+  .stage video.cam.mirrored{transform:scaleX(-1)}
+  .stage .nocam{
+    position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;
+    text-align:center;padding:24px;color:#c8cfda;background:
+      radial-gradient(120% 90% at 50% 0%, #232a35 0%, #0b0d10 62%);
+  }
+  .stage .nocam h2{margin:0;font-size:20px;color:#fff}
+  .stage .nocam p{margin:0;font-size:15.5px;line-height:1.6;max-width:320px;color:#9aa3b2}
+  .btn-primary{
+    background:var(--accent);color:var(--accent-ink);border:none;font-weight:800;
+    border-radius:12px;padding:13px 20px;font-size:16.5px;min-height:50px;
+  }
+  @media (prefers-color-scheme: light){ .btn-primary{color:#fff} }
+  .btn-primary:active{transform:scale(.97)}
+
+  /* teleprompter layer — DOM overlay only, never part of the recorded stream */
+  .prompter{
+    position:absolute;left:0;right:0;pointer-events:none;z-index:3;
+    display:flex;flex-direction:column;
+  }
+  .prompter.pos-top{top:0;height:52%}
+  .prompter.pos-center{top:24%;height:52%}
+  .prompter.pos-bottom{bottom:0;height:52%;top:auto}
+  .prompter .shade{position:absolute;inset:0;background:#000}
+  .prompter .scrollbox{
+    position:relative;flex:1;overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+            mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+  }
+  .prompter .track{
+    padding:46% 22px 60%;
+    font-weight:700;line-height:1.5;text-align:center;white-space:pre-wrap;word-break:break-word;
+    text-shadow:0 2px 10px rgba(0,0,0,.55);
+    will-change:transform;
+  }
+  .prompter .track.flip{transform:scaleX(-1)}
+  .guide{
+    position:absolute;left:10px;right:10px;top:50%;height:0;z-index:4;pointer-events:none;
+  }
+  .guide::before,.guide::after{
+    content:"";position:absolute;top:-1px;width:26%;height:2px;background:var(--accent);opacity:.85;border-radius:2px;
+  }
+  .guide::before{left:0}.guide::after{right:0}
+  .guide .chev{position:absolute;top:50%;transform:translateY(-50%);color:var(--accent);font-size:15px;line-height:1}
+  .guide .chev.l{left:-2px}.guide .chev.r{right:-2px}
+
+  .stage .hud{
+    position:absolute;z-index:7;display:flex;gap:8px;align-items:center;
+  }
+  .hud.top-left{top:10px;left:10px}
+  .hud.top-right{top:10px;right:10px}
+  .hud .tag{
+    background:rgba(8,10,13,.72);color:#e8ecf2;border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;
+    display:inline-flex;gap:6px;align-items:center;
+  }
+  .hud .tag b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .icon-btn{
+    width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(8,10,13,.72);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px);
+  }
+  .icon-btn svg{width:19px;height:19px}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .countdown{
+    position:absolute;inset:0;z-index:8;display:none;place-items:center;background:rgba(0,0,0,.35);
+    font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6);
+  }
+  .countdown.show{display:grid}
+
+  /* ---------- transport bar (CapCut-style) ---------- */
+  .transport{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px;display:flex;flex-direction:column;gap:10px;
+  }
+  .transport .row{display:flex;align-items:center;gap:10px}
+  .play-btn{
+    width:52px;height:52px;flex:none;border-radius:50%;border:none;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;
+  }
+  @media (prefers-color-scheme: light){.play-btn{color:#fff}}
+  .play-btn svg{width:24px;height:24px}
+  .play-btn:active{transform:scale(.95)}
+  .rec-btn{
+    width:52px;height:52px;flex:none;border-radius:50%;border:3px solid var(--red);background:transparent;
+    display:grid;place-items:center;padding:0;
+  }
+  .rec-btn .core{width:34px;height:34px;border-radius:50%;background:var(--red);transition:.18s}
+  .rec-btn.recording .core{border-radius:8px;width:26px;height:26px}
+  .rec-btn:active{transform:scale(.95)}
+  .time-read{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;min-width:52px;text-align:center}
+  .time-read small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+  .progress{flex:1;height:6px;border-radius:99px;background:var(--panel-3);overflow:hidden}
+  .progress i{display:block;height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .2s linear}
+  .mini-btn{
+    background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:10px;
+    padding:9px 13px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .mini-btn:active{transform:scale(.96)}
+  .mini-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  @media (prefers-color-scheme: light){.mini-btn.active{color:#fff}}
+
+  /* ---------- side column ---------- */
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .card h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .card h3 .n{
+    width:22px;height:22px;border-radius:7px;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-size:12px;font-weight:900;flex:none;
+  }
+  @media (prefers-color-scheme: light){.card h3 .n{color:#fff}}
+  .card .hint{margin:0 0 10px;font-size:14.5px;color:var(--muted);line-height:1.55}
+  textarea{
+    width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);padding:12px;font:inherit;font-size:16px;line-height:1.6;
+  }
+  textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .script-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
+  .script-meta span{background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:600}
+  .script-meta b{color:var(--text)}
+  .script-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  .ctl{margin-top:12px}
+  .ctl:first-of-type{margin-top:4px}
+  .ctl label{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:6px}
+  .ctl label output{color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type="range"]{width:100%;accent-color:var(--accent);height:28px;padding:0}
+  .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+  .seg button{
+    flex:1;border:none;background:transparent;color:var(--muted);border-radius:8px;font-weight:700;font-size:14px;padding:8px 4px;
+  }
+  .seg button.sel{background:var(--panel-3);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .swatches{display:flex;gap:8px}
+  .swatch{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;position:relative}
+  .swatch.sel{border-color:var(--accent)}
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .toggle{
+    display:flex;align-items:center;gap:9px;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:48px;
+  }
+  .toggle input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+  .toggle small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+
+  .result{display:none}
+  .result.show{display:block}
+  .result video{width:100%;border-radius:12px;background:#000;max-height:340px}
+  .result .dl{
+    display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;
+  }
+  .dl a,.dl button{
+    flex:1;text-align:center;text-decoration:none;border-radius:11px;padding:11px;font-weight:800;font-size:13.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  }
+  .dl a{background:var(--accent);color:var(--accent-ink)}
+  @media (prefers-color-scheme: light){.dl a{color:#fff}}
+  .dl button{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
+
+  .howto{font-size:13px;line-height:1.65;color:var(--muted)}
+  .howto ol{margin:6px 0 0;padding-left:19px}
+  .howto li{margin:3px 0}
+  .howto b{color:var(--text)}
+  .note{
+    border:1px dashed var(--accent);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.55;
+    background:color-mix(in srgb, var(--accent) 7%, transparent);color:var(--text);
+  }
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:50;
+    background:#14181f;color:#fff;border:1px solid rgba(255,255,255,.15);padding:11px 16px;border-radius:12px;
+    font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .25s;max-width:88vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- flow strip ---------- */
+  .flow{display:flex;gap:6px;flex-wrap:wrap}
+  .flow span{
+    font-size:12px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:6px 11px;display:inline-flex;gap:6px;align-items:center;
+  }
+  .flow span b{color:var(--accent)}
+  .flow span.opt{border-style:dashed}
+
+  /* ---------- light edit ---------- */
+  .preview-wrap{position:relative;border-radius:12px;overflow:hidden;background:#000}
+  .preview-wrap video{width:100%;display:block;max-height:380px;background:#000;transform-origin:center}
+  .preview-wrap video.zoom-in{animation:kbIn linear both}
+  .preview-wrap video.zoom-out{animation:kbOut linear both}
+  .preview-wrap video.punch{animation:punchIn linear both}
+  @keyframes kbIn{from{transform:scale(1)}to{transform:scale(1.18)}}
+  @keyframes kbOut{from{transform:scale(1.18)}to{transform:scale(1)}}
+  @keyframes punchIn{0%{transform:scale(1)}12%{transform:scale(1.15)}100%{transform:scale(1.15)}}
+  @media (prefers-reduced-motion: reduce){
+    .preview-wrap video.zoom-in,.preview-wrap video.zoom-out,.preview-wrap video.punch{animation:none}
+  }
+  .cap-overlay{
+    position:absolute;left:6%;right:6%;z-index:2;pointer-events:none;text-align:center;
+    font-weight:800;line-height:1.35;font-size:19px;color:#fff;
+    -webkit-text-stroke:1.5px rgba(0,0,0,.9);paint-order:stroke fill;
+    text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8);
+  }
+  .cap-overlay.pos-bottom{bottom:9%}
+  .cap-overlay.pos-center{top:50%;transform:translateY(-50%)}
+  .cap-overlay.pos-top{top:7%}
+  .cap-overlay.style-yellow{color:#ffe45e}
+  .cap-overlay.style-box{
+    -webkit-text-stroke:0;text-shadow:none;background:rgba(0,0,0,.55);
+    border-radius:10px;padding:8px 12px;left:10%;right:10%;
+  }
+  .edit-panel{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .edit-panel.open{display:block}
+  .export-bar{height:8px;border-radius:99px;background:var(--panel-3);overflow:hidden;margin-top:10px;display:none}
+  .export-bar.show{display:block}
+  .export-bar i{display:block;height:100%;width:0%;background:var(--accent);transition:width .25s}
+  .big-dl{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:900;font-size:17px;
+    border-radius:12px;padding:14px;margin-top:10px;min-height:48px;text-align:center;
+  }
+  @media (prefers-color-scheme: light){.big-dl{color:#fff}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav class="tabbar" aria-label="Chuyển trang">
+    <button class="tab-btn sel" id="tabWork" type="button" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Quay video
+    </button>
+    <button class="tab-btn" id="tabGuide" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+      Hướng dẫn
+    </button>
+  </nav>
+
+  <div id="viewWork">
+  <div class="topbar">
+    <span class="chip" id="camChip"><span class="dot"></span><span id="camChipText">Chưa bật camera</span></span>
+    <span class="chip" id="recChip" hidden><span class="dot"></span>Đang quay&nbsp;<b id="recTime">00:00</b></span>
+    <span class="spacer"></span>
+    <button class="ghost-btn" id="fsBtn" type="button">⛶ Toàn màn hình</button>
+  </div>
+
+  <div class="layout" style="margin-top:12px">
+    <!-- ===== STAGE ===== -->
+    <div>
+      <div class="stage" id="stage">
+        <video class="cam mirrored" id="camVideo" autoplay playsinline muted></video>
+
+        <div class="nocam" id="noCam">
+          <h2>Bật camera để bắt đầu</h2>
+          <p>Chữ nhắc chỉ hiện cho chị thấy — video quay ra không dính chữ.</p>
+          <button class="btn-primary" id="startCamBtn" type="button">Bật camera</button>
+          <button class="ghost-btn" id="startCamSilentBtn" type="button" hidden>Mở camera trước, chưa cần micro</button>
+          <p id="camErr" style="color:#ff8a94;font-size:12.5px;line-height:1.55;max-width:320px" hidden></p>
+          <p id="camHelp" style="font-size:12.5px;line-height:1.6;color:#c8cfda;max-width:320px;text-align:left" hidden></p>
+        </div>
+
+        <!-- Teleprompter overlay -->
+        <div class="prompter pos-center" id="prompter">
+          <div class="shade" id="shade" style="opacity:.45"></div>
+          <div class="scrollbox" id="scrollbox">
+            <div class="track" id="track" style="font-size:26px;color:#ffffff"></div>
+          </div>
+          <div class="guide" aria-hidden="true">
+            <span class="chev l">▶</span><span class="chev r">◀</span>
+          </div>
+        </div>
+
+        <div class="hud top-left">
+          <span class="tag">Chữ <b>không vào video</b></span>
+        </div>
+        <div class="hud top-right">
+          <button class="icon-btn" id="flipCamBtn" type="button" title="Đổi camera trước / sau" aria-label="Đổi camera trước sau">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="icon-btn" id="mirrorBtn" type="button" title="Lật gương hình camera" aria-label="Lật gương hình camera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg>
+          </button>
+        </div>
+
+        <div class="countdown" id="countdown">3</div>
+      </div>
+
+      <!-- ===== TRANSPORT ===== -->
+      <div class="transport" style="margin-top:12px">
+        <div class="row">
+          <button class="play-btn" id="playBtn" type="button" aria-label="Chạy / dừng chữ">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>
+          </button>
+          <div class="time-read"><span id="readClock">0:00</span><small>đã đọc</small></div>
+          <div class="progress" aria-hidden="true"><i id="progFill"></i></div>
+          <button class="mini-btn" id="restartBtn" type="button">↺ Từ đầu</button>
+          <button class="rec-btn" id="recBtn" type="button" aria-label="Quay video"><span class="core"></span></button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--muted);font-weight:700">Tốc độ chữ</span>
+          <button class="mini-btn spd" data-mult="0.75" type="button">0,75×</button>
+          <button class="mini-btn spd active" data-mult="1" type="button">1×</button>
+          <button class="mini-btn spd" data-mult="1.25" type="button">1,25×</button>
+          <button class="mini-btn spd" data-mult="1.5" type="button">1,5×</button>
+          <button class="mini-btn spd" data-mult="2" type="button">2×</button>
+          <span style="flex:1"></span>
+          <button class="mini-btn" id="tapTopBtn" type="button">Về đầu chữ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SIDE COLUMN ===== -->
+    <div class="col">
+      <section class="card">
+        <h3><span class="n">1</span> Dán kịch bản vào đây</h3>
+        <p class="hint">Dán lời thoại chị sẽ đọc khi quay.</p>
+        <textarea id="scriptInput" aria-label="Kịch bản nhắc chữ">Xin chào mọi người, chào mừng mọi người quay lại với kênh của Hannah.
+
+Hôm nay Hannah sẽ chia sẻ một chủ đề mà rất nhiều chị em hỏi Hannah trong thời gian qua.
+
+Đó là: làm sao để bắt đầu học AI khi mình không rành công nghệ, lại bận rộn cả ngày?
+
+Đừng lo. Chỉ cần mỗi ngày 15 phút, đi từng bước nhỏ, ai cũng làm được.
+
+Nếu thấy video này hữu ích, mọi người nhớ bấm theo dõi kênh để không bỏ lỡ những video tiếp theo nhé.
+
+Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
+        <div class="script-meta">
+          <span><b id="wordCount">0</b> từ</span>
+          <span>Đọc hết khoảng <b id="etaRead">0:00</b></span>
+        </div>
+        <div class="script-actions">
+          <button class="mini-btn" id="loadSampleBtn" type="button">Nạp lại bài mẫu</button>
+          <button class="mini-btn" id="clearBtn" type="button">Xoá trắng</button>
+          <button class="mini-btn" id="pasteBtn" type="button">Dán từ bộ nhớ tạm</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3><span class="n">2</span> Chỉnh chữ nhắc</h3>
+        <div class="ctl">
+          <label>Tốc độ chạy chữ <output id="speedOut">42 px/giây</output></label>
+          <input type="range" id="speedRange" min="8" max="120" step="1" value="42" />
+        </div>
+        <div class="ctl">
+          <label>Cỡ chữ <output id="fontOut">26 px</output></label>
+          <input type="range" id="fontRange" min="16" max="44" step="1" value="26" />
+        </div>
+        <div class="ctl">
+          <label>Độ tối nền sau chữ <output id="shadeOut">45%</output></label>
+          <input type="range" id="shadeRange" min="0" max="85" step="1" value="45" />
+        </div>
+        <div class="ctl">
+          <label style="margin-bottom:8px">Màu chữ</label>
+          <div class="swatches" id="swatches">
+            <button class="swatch sel" type="button" data-color="#ffffff" style="background:#ffffff" aria-label="Chữ trắng"></button>
+            <button class="swatch" type="button" data-color="#ffe45e" style="background:#ffe45e" aria-label="Chữ vàng"></button>
+            <button class="swatch" type="button" data-color="#5df2d6" style="background:#5df2d6" aria-label="Chữ xanh ngọc"></button>
+            <button class="swatch" type="button" data-color="#ffb3ba" style="background:#ffb3ba" aria-label="Chữ hồng"></button>
+            <button class="swatch" type="button" data-color="#ffd9a0" style="background:#ffd9a0" aria-label="Chữ cam nhạt"></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label style="margin-bottom:8px">Vị trí vùng chữ trên màn hình</label>
+          <div class="seg" id="posSeg">
+            <button type="button" data-pos="pos-top">Trên</button>
+            <button type="button" data-pos="pos-center" class="sel">Giữa</button>
+            <button type="button" data-pos="pos-bottom">Dưới</button>
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="mirrorTextChk" /> <span>Lật chữ gương<small>Khi quay qua tấm kính / máy nhắc chữ</small></span></label>
+          <label class="toggle"><input type="checkbox" id="countdownChk" checked /> <span>Đếm ngược 3 giây<small>Trước khi bắt đầu quay</small></span></label>
+          <label class="toggle"><input type="checkbox" id="syncChk" checked /> <span>Quay là chữ chạy luôn<small>Tự chạy chữ khi bấm quay</small></span></label>
+          <label class="toggle"><input type="checkbox" id="guideChk" checked /> <span>Hiện hai vạch đọc<small>Đánh dấu dòng đang đọc ở giữa</small></span></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3><span class="n">3</span> Làm đẹp nhẹ (tuỳ chọn)</h3>
+        <p class="hint">Bấm chọn 1 kiểu là áp luôn. Thấy ngay trên màn hình lúc quay. Không muốn dùng thì để <b>Tự nhiên</b>.</p>
+        <div class="ctl" style="margin-top:2px">
+          <label style="margin-bottom:8px">Mẫu làm đẹp</label>
+          <div class="seg" id="beautySeg">
+            <button type="button" data-beauty="natural" class="sel">Tự nhiên (tắt)</button>
+            <button type="button" data-beauty="smooth">Mịn da nhẹ</button>
+            <button type="button" data-beauty="makeup">Trang điểm nhẹ</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label>Mức độ lọc <output id="beautyOut">60%</output></label>
+          <input type="range" id="beautyRange" min="0" max="100" step="5" value="60" />
+        </div>
+      </section>
+
+      <section class="card result" id="resultCard">
+        <h3><span class="n">4</span> Video vừa quay xong</h3>
+        <p class="hint">Bấm tải về là xong. Phần edit bên dưới chỉ là tuỳ chọn thêm.</p>
+        <div class="preview-wrap">
+          <video id="resultVideo" controls playsinline></video>
+          <div class="cap-overlay pos-bottom" id="capOverlay" hidden></div>
+        </div>
+        <a class="big-dl" id="downloadLink" href="#" download="video-nhac-chu.webm">⬇ Tải video gốc về điện thoại ngay</a>
+        <p class="hint" id="resultMeta" style="margin:9px 0 0"></p>
+
+        <label class="toggle" style="margin-top:12px">
+          <input type="checkbox" id="editToggle" />
+          <span>Mở edit nhẹ (tuỳ chọn)<small>Phụ đề đốt vào video · lọc màu · zoom chậm · cắt đầu/cuối — chỉnh xong bấm Xuất</small></span>
+        </label>
+
+        <div class="edit-panel" id="editPanel">
+          <div class="toggles" style="margin-top:0">
+            <label class="toggle"><input type="checkbox" id="capEnable" checked /> <span>Đốt phụ đề vào video<small>Khác chữ nhắc lúc quay: phụ đề này sẽ nằm trong file xuất</small></span></label>
+            <label class="toggle"><input type="checkbox" id="capFromScript" checked /> <span>Phụ đề lấy từ kịch bản<small>Tự chia câu theo thời lượng video</small></span></label>
+          </div>
+
+          <div class="ctl">
+            <label style="margin-bottom:8px">Mẫu phụ đề</label>
+            <div class="seg" id="capStyleSeg">
+              <button type="button" data-style="outline" class="sel">Trắng viền đen đậm</button>
+              <button type="button" data-style="yellow">Vàng viền đen</button>
+              <button type="button" data-style="box">Trắng nền mờ</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label style="margin-bottom:8px">Vị trí phụ đề</label>
+            <div class="seg" id="capPosSeg">
+              <button type="button" data-cpos="pos-bottom" class="sel">Dưới</button>
+              <button type="button" data-cpos="pos-center">Giữa</button>
+              <button type="button" data-cpos="pos-top">Trên</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label>Cỡ chữ phụ đề <output id="capSizeOut">19 px</output></label>
+            <input type="range" id="capSizeRange" min="14" max="30" step="1" value="19" />
+          </div>
+
+          <div class="ctl">
+            <label style="margin-bottom:8px">Mẫu màu / làm đẹp nhẹ (tỉ lệ giữ nguyên 9:16)</label>
+            <div class="seg" id="filterSeg">
+              <button type="button" data-filter="none" class="sel">Gốc</button>
+              <button type="button" data-filter="beauty">Sáng đẹp</button>
+              <button type="button" data-filter="warm">Ấm</button>
+              <button type="button" data-filter="cool">Lạnh</button>
+              <button type="button" data-filter="vivid">Tươi</button>
+            </div>
+          </div>
+
+          <div class="ctl">
+            <label style="margin-bottom:8px">Hiệu ứng zoom nhẹ</label>
+            <div class="seg" id="zoomSeg">
+              <button type="button" data-zoom="none" class="sel">Không zoom</button>
+              <button type="button" data-zoom="zoom-in">Zoom vào chậm</button>
+              <button type="button" data-zoom="zoom-out">Zoom ra chậm</button>
+              <button type="button" data-zoom="punch">Punch-in</button>
+            </div>
+          </div>
+
+          <div class="ctl">
+            <label>Cắt bỏ đầu video <output id="trimStartOut">0,0 giây</output></label>
+            <input type="range" id="trimStart" min="0" max="0" step="0.1" value="0" />
+          </div>
+          <div class="ctl">
+            <label>Cắt bỏ cuối video <output id="trimEndOut">0,0 giây</output></label>
+            <input type="range" id="trimEnd" min="0" max="0" step="0.1" value="0" />
+          </div>
+
+          <button class="btn-primary" id="exportBtn" type="button" style="width:100%;margin-top:12px;min-height:48px">Xuất video đã edit</button>
+          <div class="export-bar" id="exportBar"><i id="exportFill"></i></div>
+          <p class="hint" id="exportStatus" style="margin-top:8px" hidden></p>
+          <a class="big-dl" id="editedDownload" href="#" download="video-da-edit.webm" hidden>⬇ Tải video đã edit về điện thoại</a>
+        </div>
+
+        <div class="dl">
+          <button id="discardBtn" type="button">Quay lại video khác</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  </div><!-- /viewWork -->
+
+  <div id="viewGuide" hidden>
+    <div class="guide-wrap">
+      <section class="guide-card">
+        <h2>Cách dùng — chỉ 4 bước</h2>
+        <p>Chị chỉ cần nhớ 4 bước này. Xong bước 3 là đã có video dùng được rồi.</p>
+        <div class="guide-steps">
+          <div class="gstep"><span class="gn">1</span><div><b class="t">Dán kịch bản</b><p>Ở trang <b>Quay video</b>, dán lời thoại vào ô số 1. Có sẵn bài mẫu để thử ngay.</p></div></div>
+          <div class="gstep"><span class="gn">2</span><div><b class="t">Bật camera</b><p>Bấm nút <b>Bật camera</b> trên màn hình quay. Nếu trình duyệt hỏi quyền, chọn <b>Cho phép</b>.</p></div></div>
+          <div class="gstep"><span class="gn">3</span><div><b class="t">Bấm nút đỏ để quay</b><p>Máy đếm 3–2–1 rồi chữ tự chạy. Chị nhìn chữ và đọc như bình thường. Bấm nút đỏ lần nữa để dừng.</p></div></div>
+          <div class="gstep"><span class="gn">4</span><div><b class="t">Tải video về</b><p>Video hiện ngay sau khi quay xong. Bấm <b>Tải video gốc</b> là lưu về máy. Xong!</p></div></div>
+        </div>
+        <button class="btn-primary guide-cta" id="goWorkBtn" type="button" style="margin-top:14px">Bắt đầu quay ngay</button>
+      </section>
+
+      <section class="guide-card">
+        <h2>Chỉnh chữ cho dễ đọc</h2>
+        <ul>
+          <li><b>Tốc độ chữ:</b> nói nhanh thì tăng tốc độ, nói chậm thì giảm — chỉnh ở ô số 2 hoặc các nút 0,75× – 2× dưới màn hình quay.</li>
+          <li><b>Cỡ chữ:</b> mắt kém thì tăng cỡ chữ lên cho dễ nhìn.</li>
+          <li><b>Vị trí chữ:</b> để ở <b>Giữa</b> là tự nhiên nhất, vì chữ nằm sát camera, mắt nhìn như đang nhìn thẳng người xem.</li>
+          <li><b>Kéo chữ bằng tay:</b> chạm vào vùng chữ và kéo lên/xuống để quay lại đoạn vừa đọc nhỡ.</li>
+          <li><b>Nút tròn xanh:</b> chạy / dừng chữ mà không cần quay.</li>
+        </ul>
+        <h3>Mẹo quay đẹp</h3>
+        <ul>
+          <li>Đặt điện thoại/máy tính <b>ngang tầm mắt</b>, cách khoảng một cánh tay.</li>
+          <li>Quay nơi <b>đủ sáng</b>, ánh sáng chiếu từ phía trước mặt.</li>
+          <li>Thử mục <b>Làm đẹp nhẹ</b> ở ô số 3: chọn <b>Mịn da nhẹ</b> hoặc <b>Trang điểm nhẹ</b> rồi chỉnh mức độ vừa mắt.</li>
+        </ul>
+      </section>
+
+      <section class="guide-card">
+        <h2>Edit thêm sau khi quay (không bắt buộc)</h2>
+        <p>Quay xong, nếu muốn đẹp hơn thì mở <b>Edit nhẹ</b> ngay trong thẻ video vừa quay:</p>
+        <ul>
+          <li><b>Phụ đề:</b> tự lấy từ kịch bản và in vào video cho người xem đọc.</li>
+          <li><b>Màu / zoom:</b> chọn mẫu màu có sẵn, thêm zoom vào/ra chậm cho sinh động.</li>
+          <li><b>Cắt đầu/cuối:</b> kéo thanh cắt bỏ đoạn thừa lúc mới bấm quay.</li>
+          <li>Chỉnh xong bấm <b>Xuất video đã edit</b> rồi tải bản đã edit về. Bản gốc vẫn tải riêng được như thường.</li>
+        </ul>
+      </section>
+
+      <section class="guide-card">
+        <h2>Câu hỏi thường gặp</h2>
+        <div class="faq">
+          <b>Chữ nhắc có dính vào video không?</b>
+          <p>Không. Chữ chỉ hiện trên màn hình cho chị đọc, còn máy quay ghi hình thẳng từ camera — giống máy nhắc chữ của MC truyền hình. Chỉ khi chị tự bật phụ đề trong phần Edit thì chữ mới in vào bản đã edit.</p>
+        </div>
+        <div class="faq">
+          <b>Camera không mở được thì sao?</b>
+          <p>Thường là trình duyệt chưa được cấp quyền. Trên máy tính: bấm biểu tượng <b>ổ khóa</b> ở đầu thanh địa chỉ → Camera và Micro → <b>Cho phép</b> → tải lại trang. Nếu micro bị chặn riêng, app vẫn mở được camera bằng nút <b>“Mở camera trước, chưa cần micro”</b>. Cũng nhớ đóng các app đang dùng camera như Zoom, Zalo đang gọi.</p>
+        </div>
+        <div class="faq">
+          <b>Làm đẹp ở đây là gì?</b>
+          <p>Là lọc sáng + mịn nhẹ trên web cho da trông láng và tươi hơn — không phải AI vẽ lại mặt như TikTok. Chị thấy hiệu ứng ngay lúc quay, và nó được áp vào bản edit khi xuất.</p>
+        </div>
+        <div class="faq">
+          <b>Video lưu ở đâu?</b>
+          <p>Video chỉ nằm trên máy của chị sau khi bấm tải về. App không gửi video đi đâu cả.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  var camVideo=$("camVideo"), noCam=$("noCam"), camErr=$("camErr"),
+      camChip=$("camChip"), camChipText=$("camChipText"),
+      recChip=$("recChip"), recTimeEl=$("recTime"),
+      prompter=$("prompter"), shade=$("shade"), scrollbox=$("scrollbox"), track=$("track"),
+      scriptInput=$("scriptInput"),
+      playBtn=$("playBtn"), playIcon=$("playIcon"), pauseIcon=$("pauseIcon"),
+      recBtn=$("recBtn"), countdownEl=$("countdown"),
+      speedRange=$("speedRange"), speedOut=$("speedOut"),
+      fontRange=$("fontRange"), fontOut=$("fontOut"),
+      shadeRange=$("shadeRange"), shadeOut=$("shadeOut"),
+      progFill=$("progFill"), readClock=$("readClock"),
+      toastEl=$("toast");
+
+  var SAMPLE = scriptInput.value;
+
+  /* ---------- state ---------- */
+  var stream=null, facing="user", mirrored=true;
+  var recorder=null, chunks=[], recStart=0, recTimer=null, lastBlobUrl=null;
+  var playing=false, offset=0, lastTs=null, rafId=null;
+  var speedMult=1;
+
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add("show");
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.classList.remove("show"); },2600);
+  }
+  function fmt(sec){
+    sec=Math.max(0,Math.floor(sec));
+    return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+  }
+  function fmt2(sec){
+    sec=Math.max(0,Math.floor(sec));
+    return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  }
+
+  /* ---------- script -> track ---------- */
+  function maxOffset(){
+    return Math.max(0, track.scrollHeight - scrollbox.clientHeight);
+  }
+  function renderScript(){
+    track.textContent = scriptInput.value.trim() ? scriptInput.value : "（Chưa có kịch bản — dán lời thoại vào ô số 1）";
+    var words = scriptInput.value.trim() ? scriptInput.value.trim().split(/\s+/).length : 0;
+    $("wordCount").textContent = words;
+    updateEta(words);
+    clampOffset();
+    drawProgress();
+  }
+  function updateEta(words){
+    words = words || (scriptInput.value.trim()? scriptInput.value.trim().split(/\s+/).length : 0);
+    var pxPerSec = parseFloat(speedRange.value)*speedMult;
+    // Estimate from geometry: seconds to scroll the whole track at current speed
+    var mo = maxOffset();
+    var secs = pxPerSec>0 ? mo/pxPerSec : 0;
+    $("etaRead").textContent = fmt(secs);
+    speedOut.textContent = Math.round(pxPerSec) + " px/giây";
+  }
+  function clampOffset(){
+    var mo=maxOffset();
+    if(offset>mo) offset=mo;
+    if(offset<0) offset=0;
+    applyOffset();
+  }
+  function applyOffset(){
+    track.style.transform = "translateY(" + (-offset) + "px)" + ($("mirrorTextChk").checked ? " scaleX(-1)" : "");
+  }
+  function drawProgress(){
+    var mo=maxOffset();
+    progFill.style.width = (mo>0 ? (offset/mo*100) : 0) + "%";
+    var pxPerSec = parseFloat(speedRange.value)*speedMult;
+    readClock.textContent = fmt(pxPerSec>0 ? offset/pxPerSec : 0);
+  }
+
+  /* ---------- scrolling engine ---------- */
+  function tick(ts){
+    if(!playing) return;
+    if(lastTs==null) lastTs=ts;
+    var dt=(ts-lastTs)/1000; lastTs=ts;
+    offset += parseFloat(speedRange.value)*speedMult*dt;
+    var mo=maxOffset();
+    if(offset>=mo){
+      offset=mo; applyOffset(); drawProgress(); setPlaying(false);
+      toast("Đã đọc hết kịch bản");
+      return;
+    }
+    applyOffset(); drawProgress();
+    rafId=requestAnimationFrame(tick);
+  }
+  function setPlaying(on){
+    playing=on; lastTs=null;
+    playIcon.style.display = on? "none":"block";
+    pauseIcon.style.display = on? "block":"none";
+    if(on){ rafId=requestAnimationFrame(tick); }
+    else if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+  }
+  playBtn.addEventListener("click", function(){
+    if(!scriptInput.value.trim()){ toast("Hãy dán kịch bản vào ô số 1 trước nhé"); scriptInput.focus(); return; }
+    if(!playing && offset>=maxOffset()-1) offset=0;
+    setPlaying(!playing);
+  });
+  $("restartBtn").addEventListener("click", function(){ offset=0; applyOffset(); drawProgress(); });
+  $("tapTopBtn").addEventListener("click", function(){ offset=0; applyOffset(); drawProgress(); toast("Đã đưa chữ về đầu"); });
+  scrollbox.addEventListener("click", function(){ /* tap stage text area toggles via play button only; keep simple */ });
+
+  // Manual scrub: drag on the prompter to reposition text
+  (function(){
+    var dragging=false, startY=0, startOff=0;
+    prompter.style.pointerEvents="auto";
+    prompter.addEventListener("pointerdown", function(e){ dragging=true; startY=e.clientY; startOff=offset; prompter.setPointerCapture(e.pointerId); });
+    prompter.addEventListener("pointermove", function(e){ if(!dragging) return; offset=startOff+(startY-e.clientY); clampOffset(); drawProgress(); });
+    prompter.addEventListener("pointerup", function(){ dragging=false; });
+    prompter.addEventListener("pointercancel", function(){ dragging=false; });
+  })();
+
+  /* ---------- controls ---------- */
+  speedRange.addEventListener("input", function(){ updateEta(); drawProgress(); });
+  fontRange.addEventListener("input", function(){
+    track.style.fontSize = fontRange.value+"px";
+    fontOut.textContent = fontRange.value+" px";
+    renderScript();
+  });
+  shadeRange.addEventListener("input", function(){
+    shade.style.opacity = shadeRange.value/100;
+    shadeOut.textContent = shadeRange.value+"%";
+  });
+  $("swatches").addEventListener("click", function(e){
+    var b=e.target.closest(".swatch"); if(!b) return;
+    document.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel");
+    track.style.color=b.dataset.color;
+  });
+  $("posSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#posSeg button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel");
+    prompter.classList.remove("pos-top","pos-center","pos-bottom");
+    prompter.classList.add(b.dataset.pos);
+    clampOffset();
+  });
+  document.querySelectorAll(".spd").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".spd").forEach(function(s){ s.classList.remove("active"); });
+      b.classList.add("active");
+      speedMult=parseFloat(b.dataset.mult);
+      updateEta(); drawProgress();
+    });
+  });
+  $("mirrorTextChk").addEventListener("change", applyOffset);
+  $("guideChk").addEventListener("change", function(){
+    document.querySelector(".guide").style.display = this.checked? "block":"none";
+  });
+  scriptInput.addEventListener("input", renderScript);
+  $("loadSampleBtn").addEventListener("click", function(){ scriptInput.value=SAMPLE; offset=0; renderScript(); toast("Đã nạp bài mẫu"); });
+  $("clearBtn").addEventListener("click", function(){ scriptInput.value=""; offset=0; renderScript(); scriptInput.focus(); });
+  $("pasteBtn").addEventListener("click", function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t){ scriptInput.value=t; offset=0; renderScript(); toast("Đã dán kịch bản"); }
+        else toast("Bộ nhớ tạm đang trống");
+      }).catch(function(){ toast("Trình duyệt chưa cho đọc bộ nhớ tạm — chị dán tay bằng Ctrl+V nhé"); });
+    } else toast("Trình duyệt không hỗ trợ — chị dán tay bằng Ctrl+V nhé");
+  });
+
+  /* ---------- camera ---------- */
+  var camHelp=$("camHelp"), videoOnly=false, camBusy=false;
+  function showCamError(title, helpHtml){
+    noCam.style.display="flex";
+    camChip.classList.remove("on");
+    camChipText.textContent="Chưa bật camera";
+    camErr.hidden=false;
+    camErr.textContent=title;
+    if(helpHtml){ camHelp.hidden=false; camHelp.innerHTML=helpHtml; }
+    else camHelp.hidden=true;
+    $("startCamBtn").textContent="Thử mở lại camera";
+    $("startCamSilentBtn").hidden=false;
+  }
+  function camErrorInfo(err){
+    var name=(err && err.name) || "";
+    if(name==="NotAllowedError" || name==="SecurityError"){
+      return {
+        title:"Trình duyệt chưa được cấp quyền camera/micro nên chưa mở được.",
+        help:"Cách cấp quyền rồi bấm <b>Thử mở lại camera</b>:<br>" +
+             "• <b>Trên máy tính (Chrome/Edge):</b> bấm biểu tượng <b>ổ khóa</b> (hoặc nút chỉnh) ở đầu thanh địa chỉ → mục <b>Camera</b> và <b>Micro</b> → chọn <b>Cho phép</b> → tải lại trang nếu trình duyệt yêu cầu.<br>" +
+             "• <b>iPhone (Safari):</b> bấm chữ <b>aA</b> ở thanh địa chỉ → <b>Cài đặt trang web</b> → Camera và Micro → <b>Cho phép</b>.<br>" +
+             "• <b>Android (Chrome):</b> bấm <b>⋮</b> → <b>Cài đặt</b> → <b>Cài đặt trang web</b> → Camera/Micro → <b>Cho phép</b>.<br>" +
+             "Nếu vẫn kẹt, bấm nút <b>“Mở camera trước, chưa cần micro”</b> bên dưới để mở hình trước."
+      };
+    }
+    if(name==="NotFoundError" || name==="OverconstrainedError" || name==="DevicesNotFoundError"){
+      return { title:"Không tìm thấy camera trên máy này.", help:"Trên máy tính: kiểm tra webcam đã cắm/bật chưa, và Windows/macOS đã cho trình duyệt dùng camera chưa (Cài đặt → Quyền riêng tư → Camera). Đóng các app đang dùng camera (Zoom, Teams…) rồi bấm <b>Thử mở lại camera</b> nhé." };
+    }
+    if(name==="NotReadableError" || name==="TrackStartError" || name==="AbortError"){
+      return { title:"Camera đang bị một app khác giữ (ví dụ đang gọi Zalo/Facebook).", help:"Chị tắt hẳn cuộc gọi/app đó, quay lại đây bấm <b>Thử mở lại camera</b> là mở được." };
+    }
+    return { title:"Chưa mở được camera ("+(name||"lỗi không rõ")+").", help:"Chị bấm <b>Thử mở lại camera</b>; nếu trình duyệt hiện hộp hỏi quyền thì chọn <b>Cho phép</b> nhé." };
+  }
+  function onCamReady(s){
+    stream=s;
+    camVideo.srcObject=s;
+    var p=camVideo.play(); if(p && p.catch) p.catch(function(){});
+    noCam.style.display="none";
+    camChip.classList.add("on");
+    var hasAudio=s.getAudioTracks().length>0;
+    camChipText.textContent=(facing==="user" ? "Camera trước đang mở" : "Camera sau đang mở") + (hasAudio ? "" : " · không có tiếng");
+    camErr.hidden=true; camHelp.hidden=true;
+    applyMirror();
+    if(!hasAudio) toast("Đã mở được camera nhưng chưa có tiếng — micro chưa được cấp quyền. Chị cấp quyền micro để quay có tiếng nhé.");
+  }
+  function startCamera(forceVideoOnly){
+    if(camBusy) return;
+    if(forceVideoOnly) videoOnly=true;
+    if(!window.isSecureContext){
+      showCamError("Trang chưa chạy ở chế độ bảo mật (https) nên trình duyệt chặn camera.",
+        "Chị mở trang qua link chính thức của app (https) rồi bấm <b>Thử mở lại camera</b> nhé.");
+      return;
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showCamError("Trình duyệt này không hỗ trợ mở camera trong trang web.",
+        "Chị mở trang bằng <b>Chrome</b> (Android) hoặc <b>Safari</b> (iPhone) bản mới nhất rồi thử lại nhé.");
+      return;
+    }
+    // Stop any previous stream BEFORE requesting a new one — several phones
+    // refuse a second camera request while the old track is still held.
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; camVideo.srcObject=null; }
+    camBusy=true;
+    camErr.hidden=true; camHelp.hidden=true;
+    camChipText.textContent="Đang mở camera…";
+    var baseVideo={ facingMode:facing, width:{ideal:1080}, height:{ideal:1920} };
+    // Fallback ladder: if the mic is denied/unavailable the combined request
+    // fails entirely, so retry video-only instead of giving up on the camera.
+    var attempts = videoOnly
+      ? [ {video:baseVideo, audio:false}, {video:true, audio:false} ]
+      : [ {video:baseVideo, audio:true}, {video:baseVideo, audio:false}, {video:true, audio:false} ];
+    var lastErr=null;
+    (function attempt(i){
+      if(i>=attempts.length){
+        camBusy=false;
+        var info=camErrorInfo(lastErr);
+        showCamError(info.title, info.help);
+        return;
+      }
+      navigator.mediaDevices.getUserMedia(attempts[i]).then(function(s){
+        camBusy=false;
+        onCamReady(s);
+      }).catch(function(err){
+        lastErr=err;
+        // Permission denied for camera itself will fail every retry the same
+        // way, but a mic-only denial succeeds on the video-only attempt.
+        attempt(i+1);
+      });
+    })(0);
+  }
+  function applyMirror(){
+    mirrored = (facing==="user") ? !$("mirrorBtn").classList.contains("off") : false;
+    // Front camera preview is mirrored by default (like CapCut); mirror button toggles it.
+    var wantMirror = facing==="user" && !$("mirrorBtn").dataset.unmirror;
+    camVideo.classList.toggle("mirrored", !!wantMirror);
+  }
+  $("startCamBtn").addEventListener("click", function(){ startCamera(false); });
+  $("startCamSilentBtn").addEventListener("click", function(){ startCamera(true); });
+  $("flipCamBtn").addEventListener("click", function(){
+    facing = facing==="user" ? "environment" : "user";
+    if(stream) startCamera(); else toast(facing==="user"?"Sẽ dùng camera trước":"Sẽ dùng camera sau");
+  });
+  $("mirrorBtn").addEventListener("click", function(){
+    if($("mirrorBtn").dataset.unmirror){ delete $("mirrorBtn").dataset.unmirror; this.classList.remove("active"); }
+    else { $("mirrorBtn").dataset.unmirror="1"; this.classList.add("active"); }
+    applyMirror();
+  });
+
+  /* ---------- recording (raw camera stream — overlay text is NOT included) ---------- */
+  function pickMime(){
+    var candidates=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+    if(window.MediaRecorder){
+      for(var i=0;i<candidates.length;i++){ if(MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }
+    }
+    return "";
+  }
+  function doStartRecording(){
+    chunks=[];
+    var mime=pickMime();
+    try{
+      recorder = mime ? new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:8000000}) : new MediaRecorder(stream);
+    }catch(e){
+      toast("Thiết bị này chưa hỗ trợ quay trong trình duyệt");
+      return;
+    }
+    recorder.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop=onRecStop;
+    recorder.start(250);
+    recStart=Date.now();
+    recBtn.classList.add("recording");
+    recChip.hidden=false;
+    recTimeEl.textContent="00:00";
+    recTimer=setInterval(function(){ recTimeEl.textContent=fmt2((Date.now()-recStart)/1000); },250);
+    if($("syncChk").checked && !playing){
+      if(offset>=maxOffset()-1) offset=0;
+      setPlaying(true);
+    }
+    // Try to keep the screen awake while recording
+    if(navigator.wakeLock){ navigator.wakeLock.request("screen").catch(function(){}); }
+    toast("Đang quay… chữ nhắc không dính vào video đâu chị");
+  }
+  function onRecStop(){
+    clearInterval(recTimer);
+    recBtn.classList.remove("recording");
+    recChip.hidden=true;
+    var type = recorder.mimeType || "video/webm";
+    var blob = new Blob(chunks,{type:type});
+    if(lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+    lastBlobUrl = URL.createObjectURL(blob);
+    var ext = type.indexOf("mp4")>=0 ? "mp4" : "webm";
+    var rv=$("resultVideo");
+    rv.src=lastBlobUrl;
+    var dl=$("downloadLink");
+    dl.href=lastBlobUrl;
+    dl.download="video-nhac-chu."+ext;
+    dl.textContent="⬇ Tải video gốc về điện thoại ngay (."+ext+")";
+    $("resultMeta").textContent="Thời lượng: "+fmt2((Date.now()-recStart)/1000)+" · Dung lượng: "+(blob.size/1048576).toFixed(1)+" MB · Định dạng: "+ext.toUpperCase();
+    resetEdit();
+    $("resultCard").classList.add("show");
+    $("resultCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function stopRecording(){
+    if(recorder && recorder.state!=="inactive") recorder.stop();
+  }
+  recBtn.addEventListener("click", function(){
+    if(recorder && recorder.state==="recording"){ stopRecording(); return; }
+    if(!stream){ toast("Chị bật camera trước đã nhé"); startCamera(); return; }
+    if($("countdownChk").checked){
+      var n=3; countdownEl.textContent=n; countdownEl.classList.add("show");
+      var iv=setInterval(function(){
+        n--;
+        if(n<=0){ clearInterval(iv); countdownEl.classList.remove("show"); doStartRecording(); }
+        else countdownEl.textContent=n;
+      },800);
+    } else doStartRecording();
+  });
+  $("discardBtn").addEventListener("click", function(){
+    $("resultCard").classList.remove("show");
+    $("resultVideo").removeAttribute("src"); $("resultVideo").load();
+    offset=0; applyOffset(); drawProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  /* ---------- fullscreen ---------- */
+  $("fsBtn").addEventListener("click", function(){
+    var stage=$("stage");
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(stage.requestFullscreen){ stage.requestFullscreen().catch(function(){ toast("Thiết bị chưa cho toàn màn hình"); }); }
+  });
+
+  /* ---------- LIGHT BEAUTY FILTER (CSS/canvas filters only — no AI, no libraries) ---------- */
+  var beautyState={ preset:"natural", level:60 };
+  function r2(n){ return Math.round(n*100)/100; }
+  function beautyCss(){
+    var k=beautyState.level/100;
+    if(beautyState.preset==="smooth"){
+      // gentle overall softening: slight blur + lift brightness + a touch of freshness
+      return "brightness("+r2(1+0.09*k)+") saturate("+r2(1+0.07*k)+") blur("+(0.9*k).toFixed(2)+"px)";
+    }
+    if(beautyState.preset==="makeup"){
+      // brighter skin + rosier: more saturation and a hint of warmth
+      return "brightness("+r2(1+0.11*k)+") saturate("+r2(1+0.20*k)+") sepia("+r2(0.16*k)+") contrast("+r2(1+0.03*k)+")";
+    }
+    return "none";
+  }
+  function applyBeauty(){
+    var css=beautyCss();
+    camVideo.style.filter = css==="none" ? "" : css;
+    if(typeof applyPreview==="function") applyPreview();
+  }
+  $("beautySeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); beautyState.preset=b.dataset.beauty; applyBeauty();
+  });
+  $("beautyRange").addEventListener("input", function(){
+    beautyState.level=parseInt(this.value,10);
+    $("beautyOut").textContent=this.value+"%";
+    applyBeauty();
+  });
+
+  /* ---------- LIGHT EDIT (optional — never blocks the raw download) ---------- */
+  var resultVideo=$("resultVideo"), capOverlay=$("capOverlay");
+  var editState={ style:"outline", pos:"pos-bottom", filter:"none", zoom:"none" };
+  var FILTERS={
+    none:"none",
+    beauty:"brightness(1.12) contrast(1.04) saturate(1.12)",
+    warm:"sepia(.28) saturate(1.15) brightness(1.05)",
+    cool:"hue-rotate(-12deg) saturate(1.05) brightness(1.03)",
+    vivid:"saturate(1.45) contrast(1.08)"
+  };
+  var capChunks=[];
+  function buildCapChunks(){
+    capChunks=[];
+    var text=scriptInput.value.trim();
+    if(!text) return;
+    var words=text.replace(/\s+/g," ").split(" ");
+    var cur="";
+    words.forEach(function(w){
+      if((cur+" "+w).trim().split(" ").length>9 && cur){ capChunks.push(cur.trim()); cur=w; }
+      else cur=(cur+" "+w);
+      if(/[.!?…]$/.test(w) && cur.split(" ").length>=4){ capChunks.push(cur.trim()); cur=""; }
+    });
+    if(cur.trim()) capChunks.push(cur.trim());
+  }
+  function clipRange(){
+    var d=resultVideo.duration||0;
+    var s=parseFloat($("trimStart").value)||0;
+    var e=parseFloat($("trimEnd").value)||0;
+    return { start:s, end:Math.max(s+0.5, d-e), dur:Math.max(0.5, d-s-e) };
+  }
+  function capAt(time){
+    if(!capChunks.length) return "";
+    var r=clipRange();
+    var f=(time-r.start)/r.dur;
+    if(f<0||f>=1) return "";
+    return capChunks[Math.min(capChunks.length-1, Math.floor(f*capChunks.length))];
+  }
+  function combinedFilter(){
+    var parts=[];
+    var b=beautyCss(); if(b!=="none") parts.push(b);
+    var f=FILTERS[editState.filter]; if(f && f!=="none") parts.push(f);
+    return parts.length? parts.join(" ") : "none";
+  }
+  function applyPreview(){
+    resultVideo.style.filter = combinedFilter();
+    resultVideo.classList.remove("zoom-in","zoom-out","punch");
+    if(editState.zoom!=="none" && resultVideo.duration){
+      resultVideo.style.animationDuration=resultVideo.duration+"s";
+      void resultVideo.offsetWidth;
+      resultVideo.classList.add(editState.zoom);
+    }
+    capOverlay.className="cap-overlay "+editState.pos+(editState.style==="yellow"?" style-yellow":editState.style==="box"?" style-box":"");
+    capOverlay.style.fontSize=$("capSizeRange").value+"px";
+    updateCapOverlay();
+  }
+  function updateCapOverlay(){
+    var show=$("editToggle").checked && $("capEnable").checked && $("capFromScript").checked;
+    var txt=show? capAt(resultVideo.currentTime||0) : "";
+    capOverlay.hidden=!txt;
+    if(txt) capOverlay.textContent=txt;
+  }
+  function resetEdit(){
+    buildCapChunks();
+    $("editedDownload").hidden=true;
+    $("exportBar").classList.remove("show");
+    $("exportStatus").hidden=true;
+    var rv=resultVideo;
+    var onMeta=function(){
+      var d=rv.duration||0;
+      ["trimStart","trimEnd"].forEach(function(id){
+        var el=$(id); el.max=(Math.max(0,d/2)).toFixed(1); el.value=0;
+      });
+      $("trimStartOut").textContent="0,0 giây"; $("trimEndOut").textContent="0,0 giây";
+      applyPreview();
+      rv.removeEventListener("loadedmetadata", onMeta);
+    };
+    rv.addEventListener("loadedmetadata", onMeta);
+  }
+  $("editToggle").addEventListener("change", function(){
+    $("editPanel").classList.toggle("open", this.checked);
+    buildCapChunks(); applyPreview();
+  });
+  $("capEnable").addEventListener("change", updateCapOverlay);
+  $("capFromScript").addEventListener("change", updateCapOverlay);
+  $("capStyleSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.style=b.dataset.style; applyPreview();
+  });
+  $("capPosSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.pos=b.dataset.cpos; applyPreview();
+  });
+  $("filterSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.filter=b.dataset.filter; applyPreview();
+  });
+  $("zoomSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.zoom=b.dataset.zoom; applyPreview();
+  });
+  $("capSizeRange").addEventListener("input", function(){
+    $("capSizeOut").textContent=this.value+" px"; applyPreview();
+  });
+  $("trimStart").addEventListener("input", function(){
+    $("trimStartOut").textContent=parseFloat(this.value).toFixed(1).replace(".",",")+" giây"; updateCapOverlay();
+  });
+  $("trimEnd").addEventListener("input", function(){
+    $("trimEndOut").textContent=parseFloat(this.value).toFixed(1).replace(".",",")+" giây"; updateCapOverlay();
+  });
+  resultVideo.addEventListener("timeupdate", updateCapOverlay);
+  resultVideo.addEventListener("play", applyPreview);
+
+  function zoomFactor(t, dur){
+    if(editState.zoom==="zoom-in") return 1 + 0.18*(t/dur);
+    if(editState.zoom==="zoom-out") return 1.18 - 0.18*(t/dur);
+    if(editState.zoom==="punch") return t<0.5 ? 1 + 0.15*(t/0.5) : 1.15;
+    return 1;
+  }
+  function wrapLines(ctx, text, maxW){
+    var words=text.split(" "), lines=[], line="";
+    words.forEach(function(w){
+      var test=line? line+" "+w : w;
+      if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=w; } else line=test;
+    });
+    if(line) lines.push(line);
+    return lines.slice(0,3);
+  }
+  $("exportBtn").addEventListener("click", function(){
+    if(!lastBlobUrl){ toast("Chưa có video để xuất"); return; }
+    var btn=this; btn.disabled=true; btn.textContent="Đang xuất video…";
+    var status=$("exportStatus"); status.hidden=false; status.textContent="Đang xử lý — giữ nguyên màn hình này tới khi xong nhé chị.";
+    $("exportBar").classList.add("show"); $("exportFill").style.width="0%";
+    $("editedDownload").hidden=true;
+
+    var W=720, H=1280;
+    var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var v=document.createElement("video");
+    v.src=lastBlobUrl; v.playsInline=true; v.crossOrigin="anonymous";
+    var range=clipRange();
+    var actx=null, rec=null, outChunks=[], raf=null, done=false;
+
+    function finish(ok){
+      if(done) return; done=true;
+      if(raf) cancelAnimationFrame(raf);
+      try{ v.pause(); }catch(e){}
+      if(actx){ actx.close().catch(function(){}); }
+      btn.disabled=false; btn.textContent="Xuất video đã edit";
+      if(!ok){ status.textContent="Thiết bị/trình duyệt này chưa xuất được bản edit — chị cứ tải video gốc ở trên nhé."; return; }
+    }
+    v.addEventListener("loadedmetadata", function(){
+      range=clipRange();
+      try{
+        actx=new (window.AudioContext||window.webkitAudioContext)();
+        var srcNode=actx.createMediaElementSource(v);
+        var dest=actx.createMediaStreamDestination();
+        srcNode.connect(dest); srcNode.connect(actx.destination);
+        var stream=canvas.captureStream(30);
+        dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+        var mime=pickMime();
+        rec=mime? new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:8000000}) : new MediaRecorder(stream);
+      }catch(e){ finish(false); return; }
+      rec.ondataavailable=function(e){ if(e.data&&e.data.size) outChunks.push(e.data); };
+      rec.onstop=function(){
+        var type=rec.mimeType||"video/webm";
+        var blob=new Blob(outChunks,{type:type});
+        var url=URL.createObjectURL(blob);
+        var ext=type.indexOf("mp4")>=0? "mp4":"webm";
+        var a=$("editedDownload");
+        a.href=url; a.download="video-da-edit."+ext;
+        a.textContent="⬇ Tải video đã edit về điện thoại (."+ext+" · "+(blob.size/1048576).toFixed(1)+" MB)";
+        a.hidden=false;
+        $("exportFill").style.width="100%";
+        status.textContent="Xuất xong! Bấm nút tải bên dưới để lưu bản đã edit về điện thoại.";
+        finish(true);
+      };
+      v.currentTime=range.start;
+      v.addEventListener("seeked", function onSeek(){
+        v.removeEventListener("seeked", onSeek);
+        rec.start(250);
+        v.play().catch(function(){ finish(false); });
+        draw();
+      });
+    });
+    v.addEventListener("error", function(){ finish(false); });
+
+    function draw(){
+      if(done) return;
+      var t=v.currentTime-range.start;
+      if(v.ended || v.currentTime>=range.end){ if(rec&&rec.state!=="inactive") rec.stop(); return; }
+      $("exportFill").style.width=Math.min(100, t/range.dur*100)+"%";
+      // cover-fit source into 720x1280 with zoom factor
+      var vw=v.videoWidth||720, vh=v.videoHeight||1280;
+      var base=Math.max(W/vw, H/vh);
+      var z=zoomFactor(Math.max(0,t), range.dur);
+      var dw=vw*base*z, dh=vh*base*z;
+      ctx.save();
+      try{ ctx.filter=combinedFilter(); }catch(e){}
+      ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+      ctx.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);
+      ctx.restore();
+      // burned-in captions (only in the exported file, chosen by the user)
+      if($("capEnable").checked && $("capFromScript").checked){
+        var txt=capAt(v.currentTime);
+        if(txt){
+          var fs=parseInt($("capSizeRange").value,10)*2.4;
+          ctx.font="800 "+fs+"px system-ui, sans-serif";
+          ctx.textAlign="center"; ctx.textBaseline="middle";
+          var lines=wrapLines(ctx, txt, W*0.86);
+          var lh=fs*1.32, blockH=lines.length*lh;
+          var cy= editState.pos==="pos-top"? H*0.10+blockH/2 : editState.pos==="pos-center"? H/2 : H*0.90-blockH/2;
+          if(editState.style==="box"){
+            var maxW=0; lines.forEach(function(l){ maxW=Math.max(maxW, ctx.measureText(l).width); });
+            ctx.fillStyle="rgba(0,0,0,.55)";
+            var bw=maxW+44, bh=blockH+26, bx=(W-bw)/2, by=cy-bh/2;
+            ctx.beginPath();
+            if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,16); else ctx.rect(bx,by,bw,bh);
+            ctx.fill();
+            ctx.fillStyle="#fff";
+            lines.forEach(function(l,i){ ctx.fillText(l, W/2, cy-blockH/2+lh*(i+0.5)); });
+          } else {
+            ctx.lineJoin="round";
+            ctx.strokeStyle="rgba(0,0,0,.92)"; ctx.lineWidth=fs*0.28;
+            ctx.fillStyle= editState.style==="yellow"? "#ffe45e":"#ffffff";
+            lines.forEach(function(l,i){
+              var y=cy-blockH/2+lh*(i+0.5);
+              ctx.strokeText(l, W/2, y); ctx.fillText(l, W/2, y);
+            });
+          }
+        }
+      }
+      raf=requestAnimationFrame(draw);
+    }
+  });
+
+  /* ---------- tabs: work / guide ---------- */
+  function showView(guide){
+    $("viewWork").hidden = guide;
+    $("viewGuide").hidden = !guide;
+    $("tabWork").classList.toggle("sel", !guide);
+    $("tabGuide").classList.toggle("sel", guide);
+    $("tabWork").setAttribute("aria-selected", String(!guide));
+    $("tabGuide").setAttribute("aria-selected", String(guide));
+    window.scrollTo({top:0, behavior:"smooth"});
+    if(!guide){ clampOffset(); drawProgress(); }
+  }
+  $("tabWork").addEventListener("click", function(){ showView(false); });
+  $("tabGuide").addEventListener("click", function(){ showView(true); });
+  $("goWorkBtn").addEventListener("click", function(){ showView(false); });
+
+  /* ---------- init ---------- */
+  shade.style.opacity = shadeRange.value/100;
+  renderScript();
+  window.addEventListener("resize", function(){ clampOffset(); drawProgress(); });
+})();
+</script>
+</body>
+</html>
