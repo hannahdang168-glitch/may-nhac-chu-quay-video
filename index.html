@@ -443,6 +443,30 @@
   .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .sw-track{display:none}
 
+  /* ---------- accordion: khối Trang điểm thu gọn mặc định ---------- */
+  .beauty-card{padding:12px 14px}
+  .acc-head{
+    display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;
+    color:var(--text);padding:2px 0;min-height:44px;text-align:left;
+  }
+  .acc-title{font-size:17px;font-weight:800}
+  .acc-meta{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--accent);white-space:nowrap}
+  .acc-chev{font-size:15px;color:var(--muted);transition:transform .2s;flex:none}
+  .beauty-card.open .acc-chev{transform:rotate(180deg)}
+  .acc-body{margin-top:6px}
+
+  /* ---------- điện thoại: trang Quay gọn tối đa ---------- */
+  @media (max-width:640px){
+    .flow{display:none}
+    #viewWork .card .hint:not(#exportStatus){display:none}
+    #viewWork .feat-hint{display:none}
+    #viewWork .script-meta{display:none}
+    #viewWork .col{gap:8px}
+    #viewWork .card{padding:12px}
+    #viewWork textarea{min-height:120px}
+    #viewWork .beauty-card{padding:10px 12px}
+  }
+
   /* ---------- greeting in header (after one-time login) ---------- */
   .user-greet{
     margin-left:auto;flex:none;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -503,13 +527,6 @@
   </nav>
 
   <div id="viewWork">
-  <div class="topbar">
-    <span class="chip" id="camChip"><span class="dot"></span><span id="camChipText">Chưa bật camera</span></span>
-    <span class="chip" id="recChip" hidden><span class="dot"></span>Đang quay&nbsp;<b id="recTime">00:00</b></span>
-    <span class="spacer"></span>
-    <button class="ghost-btn" id="fsBtn" type="button">⛶ Toàn màn hình</button>
-  </div>
-
   <div class="flow" aria-label="Luồng làm việc" style="margin-top:2px">
     <span><b>1</b> Dán kịch bản</span>
     <span><b>2</b> Bật camera</span>
@@ -521,6 +538,42 @@
   <div class="layout" style="margin-top:6px">
     <!-- ===== STAGE ===== -->
     <div>
+      <section class="card beauty-card" id="beautyCard">
+        <button class="acc-head" id="beautyAccHead" type="button" aria-expanded="false" aria-controls="beautyAccBody">
+          <span class="acc-title">Trang điểm · Làm đẹp khi quay</span>
+          <span class="acc-meta" id="beautyAccMeta">Đang bật · mức 50%</span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="beautyAccBody" hidden>
+        <p class="hint">Giống bộ lọc làm đẹp của TikTok: da mịn và sáng hồng hơn, gương mặt trông <b>đầy đặn, cân đối</b> hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra.</p>
+        <div class="feat on" id="featRecBeauty" style="border-top:none;padding-top:2px;margin-top:2px">
+          <div class="feat-head">
+            <span class="feat-name">Làm đẹp khi quay</span>
+            <span class="feat-state">Đang bật</span>
+            <label class="switch"><input type="checkbox" id="recBeautyToggle" checked aria-label="Bật tắt làm đẹp khi quay" /><span class="sw-track"></span></label>
+          </div>
+          <div class="feat-body">
+            <div class="ctl">
+              <label>Mức làm đẹp <output id="recBeautyOut">50%</output></label>
+              <input type="range" id="recBeautyRange" min="0" max="100" step="5" value="50" />
+            </div>
+            <p class="feat-hint">Mức vừa (50%) là tự nhiên nhất. Kéo cao hơn thì da càng mịn, mặt càng đầy đặn. Tắt công tắc thì quay bằng hình camera gốc.</p>
+          </div>
+        </div>
+        <div class="ctl" style="margin-top:16px">
+          <label style="margin-bottom:8px">Mẫu làm đẹp thêm (áp vào bản edit khi xuất)</label>
+          <div class="seg" id="beautySeg">
+            <button type="button" data-beauty="natural" class="sel">Tự nhiên (tắt)</button>
+            <button type="button" data-beauty="smooth">Mịn da nhẹ</button>
+            <button type="button" data-beauty="makeup">Trang điểm nhẹ</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label>Mức độ lọc <output id="beautyOut">60%</output></label>
+          <input type="range" id="beautyRange" min="0" max="100" step="5" value="60" />
+        </div>
+        </div>
+      </section>
       <div class="ratio-bar">
         <span class="ratio-label">Kích thước video đầu ra</span>
         <div class="ratio-btns" role="group" aria-label="Chọn kích thước video đầu ra">
@@ -530,7 +583,7 @@
       </div>
       <div class="stage" id="stage">
         <video class="cam mirrored" id="camVideo" autoplay playsinline muted></video>
-        <canvas class="cam-canvas" id="stageCanvas" width="720" height="1280" hidden></canvas>
+        <canvas class="cam-canvas" id="stageCanvas" width="1080" height="1920" hidden></canvas>
 
         <div class="nocam" id="noCam">
           <h2>Bật camera để bắt đầu</h2>
@@ -554,6 +607,7 @@
 
         <div class="hud top-left">
           <span class="tag">Chữ <b>không vào video</b></span>
+          <span class="chip rec" id="recChip" hidden><span class="dot"></span>Đang quay&nbsp;<b id="recTime">00:00</b></span>
         </div>
         <div class="hud top-right">
           <button class="icon-btn" id="flipCamBtn" type="button" title="Đổi camera trước / sau" aria-label="Đổi camera trước sau">
@@ -659,39 +713,9 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         </div>
       </section>
 
-      <section class="card">
-        <h3><span class="n">3</span> Làm đẹp khi quay — kiểu TikTok</h3>
-        <p class="hint">Giống bộ lọc làm đẹp của TikTok: da mịn và sáng hồng hơn, gương mặt trông <b>đầy đặn, cân đối</b> hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra.</p>
-        <div class="feat on" id="featRecBeauty" style="border-top:none;padding-top:2px;margin-top:2px">
-          <div class="feat-head">
-            <span class="feat-name">Làm đẹp khi quay</span>
-            <span class="feat-state">Đang bật</span>
-            <label class="switch"><input type="checkbox" id="recBeautyToggle" checked aria-label="Bật tắt làm đẹp khi quay" /><span class="sw-track"></span></label>
-          </div>
-          <div class="feat-body">
-            <div class="ctl">
-              <label>Mức làm đẹp <output id="recBeautyOut">50%</output></label>
-              <input type="range" id="recBeautyRange" min="0" max="100" step="5" value="50" />
-            </div>
-            <p class="feat-hint">Mức vừa (50%) là tự nhiên nhất. Kéo cao hơn thì da càng mịn, mặt càng đầy đặn. Tắt công tắc thì quay bằng hình camera gốc.</p>
-          </div>
-        </div>
-        <div class="ctl" style="margin-top:16px">
-          <label style="margin-bottom:8px">Mẫu làm đẹp thêm (áp vào bản edit khi xuất)</label>
-          <div class="seg" id="beautySeg">
-            <button type="button" data-beauty="natural" class="sel">Tự nhiên (tắt)</button>
-            <button type="button" data-beauty="smooth">Mịn da nhẹ</button>
-            <button type="button" data-beauty="makeup">Trang điểm nhẹ</button>
-          </div>
-        </div>
-        <div class="ctl">
-          <label>Mức độ lọc <output id="beautyOut">60%</output></label>
-          <input type="range" id="beautyRange" min="0" max="100" step="5" value="60" />
-        </div>
-      </section>
 
       <section class="card result" id="resultCard">
-        <h3><span class="n">4</span> Video vừa quay xong</h3>
+        <h3><span class="n">3</span> Video vừa quay xong</h3>
         <p class="hint">Bấm tải về là xong. Phần edit bên dưới chỉ là tuỳ chọn thêm.</p>
         <div class="preview-wrap">
           <video id="resultVideo" controls playsinline></video>
@@ -804,7 +828,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
               <span class="feat-state">Đang bật</span>
               <label class="switch"><input type="checkbox" id="editBeautyEnable" checked aria-label="Bật tắt làm đẹp khi xuất" /><span class="sw-track"></span></label>
             </div>
-            <p class="feat-hint">Áp mẫu làm đẹp đã chọn ở mục 3 (Mịn da nhẹ / Trang điểm nhẹ) vào bản xuất. Tắt thì bản xuất không lọc làm đẹp — lúc quay vẫn thấy làm đẹp trên màn hình như thường.</p>
+            <p class="feat-hint">Áp mẫu làm đẹp đã chọn ở phần Trang điểm phía trên (Mịn da nhẹ / Trang điểm nhẹ) vào bản xuất. Tắt thì bản xuất không lọc làm đẹp — lúc quay vẫn thấy làm đẹp trên màn hình như thường.</p>
           </div>
 
           <button class="btn-primary" id="exportBtn" type="button" style="width:100%;margin-top:12px;min-height:48px">Xuất video đã edit</button>
@@ -850,7 +874,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
           <li>Đặt điện thoại/máy tính <b>ngang tầm mắt</b>, cách khoảng một cánh tay.</li>
           <li>Quay nơi <b>đủ sáng</b>, ánh sáng chiếu từ phía trước mặt.</li>
           <li>Chọn <b>kích thước video</b> ngay phía trên màn hình quay: <b>9:16</b> để đăng Reel/TikTok, <b>16:9</b> để đăng YouTube — chọn trước khi bấm quay.</li>
-          <li>Bật <b>Làm đẹp khi quay</b> ở ô số 3 (kiểu TikTok): da mịn, sáng hồng, mặt đầy đặn cân đối hơn — chỉnh mức vừa mắt là quay đẹp ngay, hiệu ứng có luôn trong video.</li>
+          <li>Mở phần <b>Trang điểm · Làm đẹp khi quay</b> ở trên cùng trang Quay video (kiểu TikTok): da mịn, sáng hồng, mặt đầy đặn cân đối hơn — chỉnh mức vừa mắt là quay đẹp ngay, hiệu ứng có luôn trong video.</li>
         </ul>
       </section>
 
@@ -926,7 +950,6 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   var $ = function(id){ return document.getElementById(id); };
 
   var camVideo=$("camVideo"), noCam=$("noCam"), camErr=$("camErr"),
-      camChip=$("camChip"), camChipText=$("camChipText"),
       recChip=$("recChip"), recTimeEl=$("recTime"),
       prompter=$("prompter"), shade=$("shade"), scrollbox=$("scrollbox"), track=$("track"),
       scriptInput=$("scriptInput"),
@@ -1195,8 +1218,6 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   var camHelp=$("camHelp"), videoOnly=false, camBusy=false;
   function showCamError(title, helpHtml){
     noCam.style.display="flex";
-    camChip.classList.remove("on");
-    camChipText.textContent="Chưa bật camera";
     camErr.hidden=false;
     camErr.textContent=title;
     if(helpHtml){ camHelp.hidden=false; camHelp.innerHTML=helpHtml; }
@@ -1229,9 +1250,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     camVideo.srcObject=s;
     var p=camVideo.play(); if(p && p.catch) p.catch(function(){});
     noCam.style.display="none";
-    camChip.classList.add("on");
     var hasAudio=s.getAudioTracks().length>0;
-    camChipText.textContent=(facing==="user" ? "Camera trước đang mở" : "Camera sau đang mở") + (hasAudio ? "" : " · không có tiếng");
     camErr.hidden=true; camHelp.hidden=true;
     applyMirror();
     stageCanvas.hidden=false;
@@ -1256,8 +1275,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; camVideo.srcObject=null; }
     camBusy=true;
     camErr.hidden=true; camHelp.hidden=true;
-    camChipText.textContent="Đang mở camera…";
-    var baseVideo={ facingMode:facing, width:{ideal:1080}, height:{ideal:1920} };
+    var baseVideo={ facingMode:facing, width:{ideal:1920}, height:{ideal:1080} };
     // Fallback ladder: if the mic is denied/unavailable the combined request
     // fails entirely, so retry video-only instead of giving up on the camera.
     var attempts = videoOnly
@@ -1303,8 +1321,8 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
 
   /* =====================================================================
      CANVAS PIPELINE — tỉ lệ khung hình + làm đẹp khi quay kiểu TikTok.
-     Hình camera được vẽ qua canvas ở ĐÚNG tỉ lệ đã chọn (9:16 = 720×1280,
-     16:9 = 1280×720, cắt giữa khung cho khớp). Canvas này vừa là hình xem
+     Hình camera được vẽ qua canvas ở ĐÚNG tỉ lệ đã chọn (9:16 = 1080×1920,
+     16:9 = 1920×1080, thu khung 0.85 + nền mờ lấp đầy kiểu Reel). Canvas này vừa là hình xem
      trước trên sân khấu, vừa là nguồn để quay — nên hiệu ứng làm đẹp thấy
      lúc quay cũng chính là hiệu ứng trong bản ghi. Chữ nhắc là lớp phủ DOM
      riêng, không bao giờ bị vẽ vào canvas.
@@ -1312,15 +1330,16 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   var stageCanvas=$("stageCanvas");
   var sctx=stageCanvas.getContext("2d");
   var blurCanvas=document.createElement("canvas"), bctx=blurCanvas.getContext("2d");
+  var bgCanvas=document.createElement("canvas"), bgctx=bgCanvas.getContext("2d");
   var warpCanvas=document.createElement("canvas"), wctx=warpCanvas.getContext("2d");
 
   /* ----- A) chọn tỉ lệ khung hình ----- */
-  var ratioState={key:"916", w:720, h:1280, label:"9:16"};
-  var lastRecRatio={w:720, h:1280, label:"9:16"};
+  var ratioState={key:"916", w:1080, h:1920, label:"9:16"};
+  var lastRecRatio={w:1080, h:1920, label:"9:16"};
   function setRatio(key){
     ratioState = key==="169"
-      ? {key:"169", w:1280, h:720, label:"16:9"}
-      : {key:"916", w:720, h:1280, label:"9:16"};
+      ? {key:"169", w:1920, h:1080, label:"16:9"}
+      : {key:"916", w:1080, h:1920, label:"9:16"};
     stageCanvas.width=ratioState.w;
     stageCanvas.height=ratioState.h;
     $("stage").classList.toggle("wide", key==="169");
@@ -1346,10 +1365,20 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     f.classList.toggle("off", !recBeautyOn);
     f.classList.toggle("on", recBeautyOn);
     f.querySelector(".feat-state").textContent = recBeautyOn ? "Đang bật" : "Đang tắt";
+    $("beautyAccMeta").textContent = recBeautyOn ? "Đang bật · mức "+recBeautyLevel+"%" : "Đang tắt";
   }
   recBeautyToggle.addEventListener("change", syncRecBeauty);
   recBeautyRange.addEventListener("input", syncRecBeauty);
   syncRecBeauty();
+
+  /* ----- accordion Trang điểm: mặc định thu gọn, bấm tiêu đề mới xổ ra ----- */
+  $("beautyAccHead").addEventListener("click", function(){
+    var body=$("beautyAccBody");
+    var open = body.hidden;
+    body.hidden = !open;
+    $("beautyCard").classList.toggle("open", open);
+    this.setAttribute("aria-expanded", String(open));
+  });
 
   // Mịn da: thu nhỏ khung hình rồi phóng lại = làm mờ mềm, phủ lên bản gốc
   // với độ trong suốt vừa phải — phủ nhiều lớp cho da láng mà vẫn tự nhiên.
@@ -1366,8 +1395,8 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   function applyRecBeauty(W, H){
     var k=recBeautyLevel/100;
     if(k<=0) return;
-    smoothPass(3, 0.34*k);
-    smoothPass(6, 0.22*k);
+    smoothPass(3, 0.20*k);
+    smoothPass(6, 0.12*k);
     // Nâng sáng + hồng hào màu da
     sctx.save();
     sctx.globalCompositeOperation="soft-light";
@@ -1407,21 +1436,45 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     drawRunning=true;
     requestAnimationFrame(drawFrame);
   }
+  // Hệ số thu khung: hình chính chỉ chiếm 85% khung để mặt nhỏ lại, thấy
+  // rộng hơn (hết cảnh zoom sát mặt); phần trống quanh lấp bằng chính hình
+  // camera thu nhỏ (mờ tự nhiên) phóng phủ kín — kiểu nền mờ của Reel/TikTok.
+  var FRAME_ZOOM=0.85;
   function drawFrame(){
     if(!drawRunning) return;
     requestAnimationFrame(drawFrame);
     var v=camVideo;
     if(!stream || v.readyState<2 || !v.videoWidth) return;
     var W=stageCanvas.width, H=stageCanvas.height;
-    // Cắt giữa khung hình camera cho khớp đúng tỉ lệ đầu ra (cover-fit)
-    var base=Math.max(W/v.videoWidth, H/v.videoHeight);
-    var dw=v.videoWidth*base, dh=v.videoHeight*base;
-    sctx.save();
-    if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
-    try{ sctx.filter=beautyCss(); }catch(e){}
+    var vw=v.videoWidth, vh=v.videoHeight;
+    /* --- nền mờ lấp đầy: vẽ camera cover-fit vào canvas nhỏ rồi phóng phủ kín --- */
+    var bwS=Math.max(2, Math.round(W/14)), bhS=Math.max(2, Math.round(H/14));
+    if(bgCanvas.width!==bwS || bgCanvas.height!==bhS){ bgCanvas.width=bwS; bgCanvas.height=bhS; }
+    var bs=Math.max(bwS/vw, bhS/vh);
+    bgctx.drawImage(v, (bwS-vw*bs)/2, (bhS-vh*bs)/2, vw*bs, vh*bs);
     sctx.fillStyle="#000";
     sctx.fillRect(0,0,W,H);
-    sctx.drawImage(v, (W-dw)/2, (H-dh)/2, dw, dh);
+    sctx.save();
+    if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
+    try{ sctx.filter="brightness(.7) saturate(1.2)"; }catch(e){}
+    var pad=Math.round(Math.max(W,H)*0.03);
+    sctx.drawImage(bgCanvas, -pad, -pad, W+pad*2, H+pad*2);
+    try{ sctx.filter="none"; }catch(e){}
+    sctx.restore();
+    /* --- hình chính: vừa khung (contain) × 0.85, căn giữa --- */
+    var sc=Math.min(W/vw, H/vh)*FRAME_ZOOM;
+    var fw=vw*sc, fh=vh*sc;
+    var bf=beautyCss();
+    if(recBeautyOn && recBeautyLevel>0){
+      // Thêm tương phản + tươi màu nhẹ cho hình sắc nét hơn (bù lớp mịn da)
+      var bk=recBeautyLevel/100;
+      var extra="contrast("+r2(1+0.05*bk)+") saturate("+r2(1+0.04*bk)+")";
+      bf = (bf==="none") ? extra : bf+" "+extra;
+    }
+    sctx.save();
+    if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
+    try{ sctx.filter=bf; }catch(e){}
+    sctx.drawImage(v, (W-fw)/2, (H-fh)/2, fw, fh);
     try{ sctx.filter="none"; }catch(e){}
     sctx.restore();
     if(recBeautyOn && recBeautyLevel>0) applyRecBeauty(W, H);
@@ -1434,6 +1487,19 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
       for(var i=0;i<candidates.length;i++){ if(MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }
     }
     return "";
+  }
+  // Tạo MediaRecorder ở bitrate cao (10 Mbps) cho hình nét; trình duyệt nào
+  // không nhận cấu hình này thì lùi dần về cấu hình đơn giản hơn.
+  function makeRecorder(recStream, mime){
+    var opts=[];
+    if(mime) opts.push({mimeType:mime, videoBitsPerSecond:10000000});
+    opts.push({videoBitsPerSecond:10000000});
+    if(mime) opts.push({mimeType:mime});
+    opts.push(undefined);
+    for(var i=0;i<opts.length;i++){
+      try{ return new MediaRecorder(recStream, opts[i]); }catch(e){}
+    }
+    return null;
   }
   function doStartRecording(){
     chunks=[];
@@ -1449,9 +1515,8 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         if(stream) stream.getAudioTracks().forEach(function(t){ recStream.addTrack(t); });
       }catch(e){ recStream=stream; }
     }
-    try{
-      recorder = mime ? new MediaRecorder(recStream,{mimeType:mime, videoBitsPerSecond:8000000}) : new MediaRecorder(recStream);
-    }catch(e){
+    recorder = makeRecorder(recStream, mime);
+    if(!recorder){
       toast("Thiết bị này chưa hỗ trợ quay trong trình duyệt");
       return;
     }
@@ -1519,13 +1584,6 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     $("resultVideo").removeAttribute("src"); $("resultVideo").load();
     offset=0; applyOffset(); drawProgress();
     window.scrollTo({top:0, behavior:"smooth"});
-  });
-
-  /* ---------- fullscreen ---------- */
-  $("fsBtn").addEventListener("click", function(){
-    var stage=$("stage");
-    if(document.fullscreenElement){ document.exitFullscreen(); }
-    else if(stage.requestFullscreen){ stage.requestFullscreen().catch(function(){ toast("Thiết bị chưa cho toàn màn hình"); }); }
   });
 
   /* ---------- LIGHT BEAUTY FILTER (CSS/canvas filters only — no AI, no libraries) ---------- */
@@ -1743,7 +1801,8 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         var stream=canvas.captureStream(30);
         dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
         var mime=pickMime();
-        rec=mime? new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:8000000}) : new MediaRecorder(stream);
+        rec=makeRecorder(stream, mime);
+        if(!rec) throw new Error("no-recorder");
       }catch(e){ finish(false); return; }
       rec.ondataavailable=function(e){ if(e.data&&e.data.size) outChunks.push(e.data); };
       rec.onstop=function(){
@@ -1775,7 +1834,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
       if(v.ended || v.currentTime>=range.end){ if(rec&&rec.state!=="inactive") rec.stop(); return; }
       $("exportFill").style.width=Math.min(100, t/range.dur*100)+"%";
       // cover-fit source into the recorded ratio (W x H) with zoom factor
-      var vw=v.videoWidth||720, vh=v.videoHeight||1280;
+      var vw=v.videoWidth||1080, vh=v.videoHeight||1920;
       var base=Math.max(W/vw, H/vh);
       var z=zoomFactor(Math.max(0,t), range.dur);
       var dw=vw*base*z, dh=vh*base*z;
