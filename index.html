@@ -726,7 +726,7 @@
           <span class="acc-chev" aria-hidden="true">▾</span>
         </button>
         <div class="acc-body" id="beautyAccBody" hidden>
-        <p class="hint">Đang dùng sẵn kiểu <b>TikTok MJn85</b>: da <b>trắng mịn, sáng hồng</b>, má hồng nhẹ, môi đỏ hồng hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra.</p>
+        <p class="hint">Đang dùng sẵn kiểu <b>TikTok MJn85</b>: da <b>trắng mịn, sáng hồng</b>, má hồng nhẹ, môi đỏ hồng hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra. Cụm <b>Chỉnh chi tiết</b> bên dưới là gói làm đẹp của bản V2: da mịn và căng hơn, bớt nhăn, sáng trắng đều, trang điểm đậm hơn một chút — chỉnh riêng từng phần theo ý chị.</p>
         <div class="feat on" id="featRecBeauty" style="border-top:none;padding-top:2px;margin-top:2px">
           <div class="feat-head">
             <span class="feat-name">Làm đẹp khi quay</span>
@@ -739,6 +739,40 @@
               <input type="range" id="recBeautyRange" min="0" max="100" step="5" value="50" />
             </div>
             <p class="feat-hint">Chọn hiệu ứng ở <b>hàng nút ngay dưới khung quay</b> (mặc định <b>TikTok MJn85</b>: da trắng mịn, phủ sắc hồng ấm, má hồng và môi đỏ hồng hơn, thêm glow căng bóng). Thanh mức này chỉnh mạnh/nhẹ quanh hiệu ứng đã chọn — mức vừa (50%) là tự nhiên nhất. Tắt công tắc thì quay bằng hình camera gốc.</p>
+          </div>
+        </div>
+        <div class="feat on" id="featV2Detail">
+          <div class="feat-head">
+            <span class="feat-name">Chỉnh chi tiết · gói V2</span>
+            <span class="feat-state">Đang áp dụng</span>
+          </div>
+          <div class="feat-body">
+            <div class="ctl" style="margin-top:8px">
+              <button class="mini-btn" id="v2NaturalBtn" type="button" style="width:100%;min-height:44px;font-weight:800">Chọn nhanh mức Tự nhiên</button>
+              <p class="feat-hint">Một chạm là về mức tự nhiên của bản V2: da sáng đều và láng mịn hơn, má đầy nhẹ, môi hồng tự nhiên, mắt sáng rõ nét, tự bật khử ám vàng và tăng nhẹ độ sáng.</p>
+            </div>
+            <div class="ctl">
+              <label>Mịn da <output id="v2SmoothOut">55%</output></label>
+              <input type="range" id="v2SmoothRange" min="0" max="100" step="5" value="55" aria-label="Mức mịn da" />
+            </div>
+            <div class="ctl">
+              <label>Đầy má <output id="v2PlumpOut">35%</output></label>
+              <input type="range" id="v2PlumpRange" min="0" max="100" step="5" value="35" aria-label="Mức đầy má" />
+            </div>
+            <div class="ctl">
+              <label>Màu môi <output id="v2LipOut">55%</output></label>
+              <input type="range" id="v2LipRange" min="0" max="100" step="5" value="55" aria-label="Mức màu môi" />
+            </div>
+            <div class="ctl">
+              <label>Sáng mắt <output id="v2EyeOut">55%</output></label>
+              <input type="range" id="v2EyeRange" min="0" max="100" step="5" value="55" aria-label="Mức sáng mắt" />
+            </div>
+            <div class="feat-head" style="margin-top:12px">
+              <span style="font-size:15px;font-weight:700">Khử ám vàng</span>
+              <span class="feat-state" id="v2DeYellowState">Đang bật</span>
+              <label class="switch"><input type="checkbox" id="v2DeYellowToggle" checked aria-label="Bật tắt khử ám vàng" /><span class="sw-track"></span></label>
+            </div>
+            <p class="feat-hint">Bật khử ám vàng thì lớp phủ ấm của hiệu ứng được cắt bớt và thêm một lớp xanh mát nhẹ — da hết ngả vàng, trắng sáng và tươi hơn. Các lớp Đầy má / Màu môi / Sáng mắt bám theo khuôn mặt thật: chị nói, cười hay nghiêng mặt thì màu vẫn nằm đúng chỗ; app mất dấu mặt là các lớp đó mờ dần đi chứ không nằm lại ở vị trí cũ. Riêng hai hiệu ứng mạnh (TikTok MJn85, Nổi bật) được tăng thêm mịn da như bản V2.</p>
           </div>
         </div>
         <div class="ctl" style="margin-top:16px">
@@ -1188,7 +1222,7 @@
           <li>Đặt điện thoại/máy tính <b>ngang tầm mắt</b>, cách khoảng một cánh tay.</li>
           <li>Quay nơi <b>đủ sáng</b>, ánh sáng chiếu từ phía trước mặt.</li>
           <li>Chọn <b>kích thước video</b> ngay phía trên màn hình quay: <b>9:16</b> để đăng Reel/TikTok, <b>16:9</b> để đăng YouTube — chọn trước khi bấm quay.</li>
-          <li><b>Hiệu ứng làm đẹp:</b> ngay dưới khung quay có hàng nút hiệu ứng — bấm chọn <b>trước khi quay</b>, hiệu ứng áp ngay lên hình đang xem và nằm luôn trong video. Mặc định là <b>TikTok MJn85</b> (da trắng mịn, má hồng, môi đỏ hồng); còn có Tự nhiên, Hồng đào, Sáng trong, Nổi bật và Tắt (mặt thật). Mức mạnh/nhẹ chỉnh thêm trong phần <b>Trang điểm · Làm đẹp khi quay</b> ở trên cùng trang.</li>
+          <li><b>Hiệu ứng làm đẹp:</b> ngay dưới khung quay có hàng nút hiệu ứng — bấm chọn <b>trước khi quay</b>, hiệu ứng áp ngay lên hình đang xem và nằm luôn trong video. Mặc định là <b>TikTok MJn85</b> (da trắng mịn, má hồng, môi đỏ hồng); còn có Tự nhiên, Hồng đào, Sáng trong, Nổi bật và Tắt (mặt thật). Mức mạnh/nhẹ chỉnh thêm trong phần <b>Trang điểm · Làm đẹp khi quay</b> ở trên cùng trang — trong đó có cụm <b>Chỉnh chi tiết kiểu V2</b>: chỉnh riêng <b>Mịn da, Đầy má, Màu môi, Sáng mắt</b>, bật/tắt <b>Khử ám vàng</b>, hoặc bấm <b>Chọn nhanh mức Tự nhiên</b> để về ngay mức da sáng mịn, má đầy nhẹ, môi hồng, mắt sáng.</li>
           <li><b>Độ sáng:</b> ngay dưới hàng hiệu ứng có thanh <b>Độ sáng</b> — phòng thiếu sáng thì kéo tăng nhẹ, hình đổi ngay trên màn hình và mức đã chọn nằm luôn trong video quay ra. Để ở mức 0 (Như hiện tại) là giữ hình gốc; tăng vừa thôi kẻo vùng sáng bị cháy.</li>
         </ul>
       </section>
@@ -1235,7 +1269,7 @@
         </div>
         <div class="faq">
           <b>Làm đẹp ở đây là gì?</b>
-          <p>Là bộ lọc kiểu TikTok chạy ngay trong lúc quay: chọn hiệu ứng ở hàng nút dưới khung quay (mặc định <b>TikTok MJn85</b> — da trắng mịn, má hồng, môi đỏ hồng, glow căng bóng; ngoài ra có Tự nhiên, Hồng đào, Sáng trong, Nổi bật), máy làm mịn da, nâng sáng hồng hào. Chị thấy hiệu ứng ngay trên màn hình và nó nằm sẵn trong video quay ra. Ngoài ra phần Edit còn có thêm mẫu làm đẹp nhẹ áp vào bản xuất nếu chị muốn.</p>
+          <p>Là bộ lọc kiểu TikTok chạy ngay trong lúc quay: chọn hiệu ứng ở hàng nút dưới khung quay (mặc định <b>TikTok MJn85</b> — da trắng mịn, má hồng, môi đỏ hồng, glow căng bóng; ngoài ra có Tự nhiên, Hồng đào, Sáng trong, Nổi bật), máy làm mịn da, nâng sáng hồng hào. Chị thấy hiệu ứng ngay trên màn hình và nó nằm sẵn trong video quay ra. Muốn chỉnh sâu hơn thì mở phần <b>Trang điểm · Làm đẹp khi quay</b>: có cụm chỉnh chi tiết kiểu V2 (Mịn da, Đầy má, Màu môi, Sáng mắt, Khử ám vàng) và nút chọn nhanh mức Tự nhiên. Ngoài ra phần Edit còn có thêm mẫu làm đẹp nhẹ áp vào bản xuất nếu chị muốn.</p>
         </div>
         <div class="faq">
           <b>Bấm Tải về mà chưa thấy file về máy?</b>
@@ -1926,7 +1960,7 @@
      thanh trượt "Mức làm đẹp" chỉnh mạnh–nhẹ quanh preset đó. */
   var BEAUTY_PRESETS={
     off:    null,
-    natural:{ label:"Tự nhiên",    smooth:[[3,0.16],[6,0.09]],           lift:0.05, warm:0.35, warmCol:"255,170,145", sat:0.05, faceSat:0.10, blush:0.05, glow:0.05 },
+    natural:{ label:"Tự nhiên",    smooth:[[3,0.16],[6,0.09]],           lift:0.05, warm:0.22, warmCol:"255,170,145", sat:0.05, faceSat:0.10, blush:0.05, glow:0.05 },
     mjn85:  { label:"TikTok MJn85", smooth:[[3,0.28],[6,0.18],[10,0.12]], lift:0.10, warm:0.80, warmCol:"255,148,132", sat:0.13, faceSat:0.16, blush:0.10, glow:0.13 },
     peach:  { label:"Hồng đào",     smooth:[[3,0.26],[6,0.17],[10,0.11]], lift:0.09, warm:0.95, warmCol:"255,128,140", sat:0.16, faceSat:0.20, blush:0.14, glow:0.12 },
     clear:  { label:"Sáng trong",   smooth:[[3,0.30],[6,0.20],[10,0.12]], lift:0.16, warm:0.25, warmCol:"255,190,175", sat:0.06, faceSat:0.10, blush:0.04, glow:0.19 },
@@ -1990,6 +2024,43 @@
   markFxSel();
   syncRecBeauty();
 
+  /* ----- C) chỉnh chi tiết gói V2 (đưa từ bản V2 sang) -----
+     Bốn thanh trượt riêng — Mịn da / Đầy má / Màu môi / Sáng mắt — cộng công
+     tắc Khử ám vàng tách riêng khỏi lớp phủ ấm của preset. Các giá trị này
+     được vòng vẽ (applyRecBeauty) đọc mỗi khung hình nên kéo là thấy ngay
+     trên hình xem trước và nằm luôn trong video quay ra, đúng như bản V2.
+     Nút "Chọn nhanh mức Tự nhiên" đặt trọn bộ về mức V2 đã chốt: Mịn da 55 ·
+     Đầy má 35 · Màu môi 55 · Sáng mắt 55 · khử ám vàng BẬT · Độ sáng +8. */
+  var v2Smooth=55, v2Plump=35, v2Lip=55, v2Eye=55, v2DeYellow=true;
+  function bindV2Range(id, outId, set){
+    $(id).addEventListener("input", function(){
+      set(parseInt(this.value,10)||0);
+      $(outId).textContent=this.value+"%";
+    });
+  }
+  bindV2Range("v2SmoothRange","v2SmoothOut", function(v){ v2Smooth=v; });
+  bindV2Range("v2PlumpRange","v2PlumpOut", function(v){ v2Plump=v; });
+  bindV2Range("v2LipRange","v2LipOut", function(v){ v2Lip=v; });
+  bindV2Range("v2EyeRange","v2EyeOut", function(v){ v2Eye=v; });
+  function syncDeYellow(){
+    v2DeYellow=$("v2DeYellowToggle").checked;
+    $("v2DeYellowState").textContent = v2DeYellow ? "Đang bật" : "Đang tắt";
+  }
+  $("v2DeYellowToggle").addEventListener("change", syncDeYellow);
+  syncDeYellow();
+  $("v2NaturalBtn").addEventListener("click", function(){
+    function setR(id, outId, v){ $(id).value=v; $(outId).textContent=v+"%"; }
+    setR("v2SmoothRange","v2SmoothOut",55); v2Smooth=55;
+    setR("v2PlumpRange","v2PlumpOut",35);   v2Plump=35;
+    setR("v2LipRange","v2LipOut",55);       v2Lip=55;
+    setR("v2EyeRange","v2EyeOut",55);       v2Eye=55;
+    $("v2DeYellowToggle").checked=true; syncDeYellow();
+    var br=$("brightRange"); br.value=8; recBright=8;
+    $("brightOut").textContent="+8%";
+    setBeautyPreset("natural");
+    toast("Đã về mức Tự nhiên kiểu V2 — da sáng mịn, má đầy nhẹ, môi hồng, mắt sáng, đã khử ám vàng");
+  });
+
   /* ----- accordion Trang điểm: mặc định thu gọn, bấm tiêu đề mới xổ ra ----- */
   $("beautyAccHead").addEventListener("click", function(){
     var body=$("beautyAccBody");
@@ -2032,6 +2103,7 @@
      trước vừa là nguồn quay, nên bản ghi ra cũng được sửa y hệt xem trước. */
   var faceBox=null;        // {x,y,w,h} trong toạ độ canvas, đã làm mượt
   var faceConf=0;          // 0..1 — độ tươi của việc theo dõi
+  var makeupFade=0;        // 0..1 — hệ số các lớp bám mặt, tiến/lùi MỀM theo anchoredFactor (~250ms): mất dấu mặt là lớp trang điểm mờ dần chứ không tắt phụp hay nằm chết ở vị trí cũ (cách làm của bản V2)
   var faceDetector=null, faceDetectTried=false, faceDetectBusy=false;
 
   function mapVideoBoxToCanvas(b){
@@ -2133,6 +2205,91 @@
     sctx.restore();
   }
 
+  // Đầy má (gói V2): chép khung hình, phóng nhẹ quanh tâm má rồi che mềm bằng
+  // vòng tròn mờ dần — má đầy lên thật (warp nhẹ) chứ không chỉ phủ sáng. Neo
+  // theo khung mặt thật và nhân với makeupFade nên mất dấu mặt là tự mờ đi.
+  function plumpPass(W, H, amt){
+    if(!faceBox || amt<=0) return;
+    if(warpCanvas.width!==W || warpCanvas.height!==H){ warpCanvas.width=W; warpCanvas.height=H; }
+    var cx=faceBox.x+faceBox.w/2, cy=faceBox.y+faceBox.h*0.58;
+    var zoom=1+0.06*amt;
+    var sw=W/zoom, sh=H/zoom;
+    var sx=Math.min(Math.max(cx-sw/2, 0), W-sw), sy=Math.min(Math.max(cy-sh/2, 0), H-sh);
+    wctx.save();
+    wctx.clearRect(0,0,W,H);
+    wctx.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, W, H);
+    wctx.restore();
+    wctx.globalCompositeOperation="destination-in";
+    var r=faceBox.w*0.62;
+    var g=wctx.createRadialGradient(cx,cy,r*0.3, cx,cy,r);
+    g.addColorStop(0, "rgba(0,0,0,0.95)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    wctx.fillStyle=g;
+    wctx.fillRect(0,0,W,H);
+    wctx.globalCompositeOperation="source-over";
+    sctx.save();
+    sctx.globalAlpha=Math.min(1, 0.25+0.75*amt);
+    sctx.drawImage(warpCanvas, 0, 0);
+    sctx.restore();
+  }
+
+  // Màu môi (gói V2): chỉ tô ở PHẦN TRONG của hộp miệng (82% bề ngang, thu
+  // gọn chiều cao) nên khi nói/cười/nghiêng mặt, màu nằm trong viền môi,
+  // không leo lên răng hay tràn ra da quanh miệng.
+  function lipPass(W, H, amt){
+    if(!faceBox || amt<=0) return;
+    var cx=faceBox.x+faceBox.w/2, my=faceBox.y+faceBox.h*0.80;
+    var rx=faceBox.w*0.36*0.41, ry=faceBox.h*0.085*0.9;
+    if(rx<2 || ry<1) return;
+    sctx.save();
+    sctx.translate(cx, my);
+    sctx.scale(1, ry/rx);
+    var g=sctx.createRadialGradient(0,0,0, 0,0,rx);
+    g.addColorStop(0, "rgba(226,64,102,"+(0.40*amt).toFixed(3)+")");
+    g.addColorStop(0.7, "rgba(226,64,102,"+(0.30*amt).toFixed(3)+")");
+    g.addColorStop(1, "rgba(226,64,102,0)");
+    sctx.fillStyle=g;
+    sctx.beginPath(); sctx.arc(0,0,rx,0,Math.PI*2); sctx.fill();
+    sctx.restore();
+  }
+
+  // Sáng mắt (gói V2): hai quầng sáng rất nhẹ kiểu screen ngay vùng mắt theo
+  // khung mặt thật — mắt sáng và rõ nét hơn mà không loá.
+  function eyePass(W, H, amt){
+    if(!faceBox || amt<=0) return;
+    var cx=faceBox.x+faceBox.w/2, cy=faceBox.y+faceBox.h*0.40;
+    var dx=faceBox.w*0.21, r=faceBox.w*0.115;
+    sctx.save();
+    sctx.globalCompositeOperation="screen";
+    [cx-dx, cx+dx].forEach(function(x){
+      var g=sctx.createRadialGradient(x,cy,0, x,cy,r);
+      g.addColorStop(0, "rgba(255,246,238,"+(0.30*amt).toFixed(3)+")");
+      g.addColorStop(1, "rgba(255,246,238,0)");
+      sctx.fillStyle=g;
+      sctx.fillRect(x-r, cy-r, r*2, r*2);
+    });
+    sctx.restore();
+  }
+
+  // Giảm bóng trán (gói V2): phủ một lớp lì tông da kiểu soft-light lên vùng
+  // trán theo khung mặt — vùng trán hết bóng sáng loá, da đều hơn.
+  function shinePass(W, H, amt){
+    if(!faceBox || amt<=0) return;
+    var cx=faceBox.x+faceBox.w/2, cy=faceBox.y+faceBox.h*0.20;
+    var rx=faceBox.w*0.34, ry=faceBox.h*0.13;
+    if(rx<2) return;
+    sctx.save();
+    sctx.translate(cx, cy);
+    sctx.scale(1, ry/rx);
+    sctx.globalCompositeOperation="soft-light";
+    var g=sctx.createRadialGradient(0,0,0, 0,0,rx);
+    g.addColorStop(0, "rgba(238,214,196,"+(0.55*amt).toFixed(3)+")");
+    g.addColorStop(1, "rgba(238,214,196,0)");
+    sctx.fillStyle=g;
+    sctx.beginPath(); sctx.arc(0,0,rx,0,Math.PI*2); sctx.fill();
+    sctx.restore();
+  }
+
   // Glow căng bóng: phủ bản mờ của chính khung hình theo kiểu screen blend.
   function glowPass(W, H, alpha){
     var bw=Math.max(2, Math.round(W/8)), bh=Math.max(2, Math.round(H/8));
@@ -2156,17 +2313,21 @@
     if(!p) return;
     var k=recBeautyLevel/100;
     if(k<=0) return;
-    // Mịn da nhiều lớp (lớp thứ 3 là lớp nặng — máy yếu thì bỏ qua)
+    // Mịn da nhiều lớp (lớp thứ 3 là lớp nặng — máy yếu thì bỏ qua). Hệ số
+    // mịn lấy từ thanh Mịn da của gói V2 (55 = như cũ); hai preset mạnh
+    // (MJn85 / Nổi bật) được tăng thêm ×1,22 như bản V2 cho da láng hơn.
+    var smoothMul=(v2Smooth/55)*((recBeautyPreset==="mjn85" || recBeautyPreset==="bold") ? 1.22 : 1);
     p.smooth.forEach(function(s, i){
       if(i>=2 && perfTier>=1) return;
-      smoothPass(s[0], s[1]*k);
+      smoothPass(s[0], Math.min(0.85, s[1]*k*smoothMul));
     });
-    var anchoredK=anchoredFactor(W);
+    var anchoredK=makeupFade;
     if(perfTier<1 && p.faceSat>0 && anchoredK>0.02) faceSatPass(W, H, k*anchoredK, p.faceSat);
-    // Phủ sắc hồng ấm toàn khung + nâng sáng mềm kiểu filter
+    // Phủ sắc hồng ấm toàn khung + nâng sáng mềm kiểu filter. Khử ám vàng
+    // (gói V2) đang bật thì lớp phủ ấm chỉ còn 45% — da bớt ngả vàng/ấm.
     sctx.save();
     sctx.globalCompositeOperation="soft-light";
-    sctx.fillStyle="rgba("+p.warmCol+","+Math.min(1, p.warm*k).toFixed(3)+")";
+    sctx.fillStyle="rgba("+p.warmCol+","+Math.min(1, p.warm*k*(v2DeYellow?0.45:1)).toFixed(3)+")";
     sctx.fillRect(0,0,W,H);
     sctx.globalCompositeOperation="overlay";
     sctx.fillStyle="rgba(255,240,235,"+(p.lift*1.3*k).toFixed(3)+")";
@@ -2175,8 +2336,24 @@
     sctx.fillStyle="rgba(255,198,188,"+(0.07*k).toFixed(3)+")";
     sctx.fillRect(0,0,W,H);
     sctx.restore();
+    // Khử ám vàng: thêm veil xanh mát nhẹ để da trắng sáng, tươi hơn.
+    if(v2DeYellow){
+      sctx.save();
+      sctx.globalCompositeOperation="soft-light";
+      sctx.fillStyle="rgba(168,205,255,"+(0.32*k).toFixed(3)+")";
+      sctx.fillRect(0,0,W,H);
+      sctx.restore();
+    }
     if(perfTier<2 && p.glow>0) glowPass(W, H, p.glow*k);
     if(p.blush>0 && anchoredK>0.02) blushPass(W, H, p.blush*k*anchoredK);
+    // Các lớp bám mặt của gói V2 — đều nhân với makeupFade nên bám mượt theo
+    // mặt và mờ dần khi mất dấu, không nằm lại ở vị trí cũ.
+    if(anchoredK>0.02){
+      shinePass(W, H, (v2Smooth/100)*k*anchoredK);
+      if(perfTier<1 && v2Plump>0) plumpPass(W, H, (v2Plump/100)*k*anchoredK);
+      if(v2Lip>0) lipPass(W, H, (v2Lip/100)*k*anchoredK);
+      if(v2Eye>0) eyePass(W, H, (v2Eye/100)*k*anchoredK);
+    }
   }
 
   /* ----- vòng lặp vẽ: camera -> canvas (xem trước + nguồn quay) ----- */
@@ -2243,6 +2420,12 @@
     sctx.drawImage(v, (W-fw)/2, (H-fh)/2, fw, fh);
     try{ sctx.filter="none"; }catch(e){}
     sctx.restore();
+    // makeupFade tiến/lùi mềm (~250ms) về hệ số bám mặt hiện tại: bắt được
+    // mặt thì các lớp trang điểm hiện dần, mất dấu thì mờ dần — không nhảy
+    // cóc, không để màu nằm chết ở vị trí cũ (cách làm của bản V2).
+    var fadeTarget=(recBeautyOn && recBeautyLevel>0) ? anchoredFactor(W) : 0;
+    makeupFade += (fadeTarget-makeupFade)*0.12;
+    if(Math.abs(fadeTarget-makeupFade)<0.004) makeupFade=fadeTarget;
     if(recBeautyOn && recBeautyLevel>0) applyRecBeauty(W, H);
   }
 
