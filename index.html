@@ -856,7 +856,6 @@
           <span>Đọc hết khoảng <b id="etaRead">0:00</b></span>
         </div>
         <div class="script-actions">
-          <button class="mini-btn" id="loadSampleBtn" type="button">Nạp lại bài mẫu</button>
           <button class="mini-btn" id="clearBtn" type="button">Xoá trắng</button>
           <button class="mini-btn" id="pasteBtn" type="button">Dán từ bộ nhớ tạm</button>
         </div>
@@ -1167,7 +1166,7 @@
         <h2>Cách dùng — chỉ 4 bước</h2>
         <p>Chị chỉ cần nhớ 4 bước này. Xong bước 3 là đã có video dùng được rồi.</p>
         <div class="guide-steps">
-          <div class="gstep"><span class="gn">1</span><div><b class="t">Dán kịch bản</b><p>Ở trang <b>Quay video</b>, dán lời thoại vào ô số 1. Có sẵn bài mẫu để thử ngay.</p></div></div>
+          <div class="gstep"><span class="gn">1</span><div><b class="t">Dán kịch bản</b><p>Ở trang <b>Quay video</b>, dán lời thoại của chị vào ô số 1.</p></div></div>
           <div class="gstep"><span class="gn">2</span><div><b class="t">Bật camera</b><p>Bấm nút <b>Bật camera</b> trên màn hình quay. Nếu trình duyệt hỏi quyền, chọn <b>Cho phép</b>.</p></div></div>
           <div class="gstep"><span class="gn">3</span><div><b class="t">Bấm nút đỏ để quay</b><p>Máy đếm 3–2–1 rồi chữ tự chạy. Chị nhìn chữ và đọc như bình thường. Bấm nút đỏ lần nữa để dừng.</p></div></div>
           <div class="gstep"><span class="gn">4</span><div><b class="t">Tải video về</b><p>Video hiện ngay sau khi quay xong. Bấm <b>Tải video gốc</b> là lưu về máy. Xong! Chưa ưng video vừa quay? Bấm nút <b>Xoá video này</b> ngay dưới video (hoặc nút thùng rác ở góc video) để xoá bỏ hẳn và quay lại từ đầu.</p></div></div>
@@ -1300,9 +1299,7 @@
       progFill=$("progFill"), readClock=$("readClock"),
       toastEl=$("toast");
 
-  // Ô kịch bản để TRỐNG sẵn (chị Hannah chốt 03/12) — bài mẫu chỉ nạp khi bấm
-  // nút "Nạp lại bài mẫu", không nằm sẵn trong ô nữa.
-  var SAMPLE = "Xin chào mọi người, chào mừng mọi người quay lại với kênh của Hannah.\n\nHôm nay Hannah sẽ chia sẻ một chủ đề mà rất nhiều chị em hỏi Hannah trong thời gian qua.\n\nĐó là: làm sao để bắt đầu học AI khi mình không rành công nghệ, lại bận rộn cả ngày?\n\nĐừng lo. Chỉ cần mỗi ngày 15 phút, đi từng bước nhỏ, ai cũng làm được.\n\nNếu thấy video này hữu ích, mọi người nhớ bấm theo dõi kênh để không bỏ lỡ những video tiếp theo nhé.\n\nCảm ơn mọi người đã xem, hẹn gặp lại ở video sau!";
+  // Ô kịch bản để TRỐNG sẵn — người dùng tự dán / gõ nội dung của mình.
   var lastScriptRendered = null;
 
   /* ---------- state ---------- */
@@ -1758,9 +1755,8 @@
   });
   scriptInput.addEventListener("input", renderScript);
   scriptInput.addEventListener("change", renderScript);
-  // DÁN = THAY TOÀN BỘ kịch bản. Ô số 1 có sẵn bài mẫu nên nếu để dán mặc định,
-  // nội dung mới chỉ bị chèn thêm vào bài mẫu và chữ nhắc vẫn chạy bài mẫu từ đầu
-  // (đúng lỗi chị Hannah gặp 03/12: dán xong quay vẫn ra kịch bản mặc định).
+  // DÁN = THAY TOÀN BỘ kịch bản, để nội dung vừa dán luôn là nội dung
+  // chữ nhắc chạy — không bị chèn lẫn với nội dung cũ trong ô.
   scriptInput.addEventListener("paste", function(e){
     var cd = e.clipboardData || window.clipboardData;
     var t = cd ? cd.getData("text") : "";
@@ -1771,12 +1767,6 @@
     renderScript();
     toast("Đã thay toàn bộ kịch bản bằng nội dung vừa dán");
   });
-  // Bấm vào ô khi nội dung vẫn là bài mẫu nguyên vẹn -> chọn hết chữ,
-  // để gõ/dán là ghi đè luôn thay vì chèn vào giữa bài mẫu.
-  scriptInput.addEventListener("focus", function(){
-    if(scriptInput.value === SAMPLE){ try{ scriptInput.select(); }catch(_){} }
-  });
-  $("loadSampleBtn").addEventListener("click", function(){ scriptInput.value=SAMPLE; offset=0; renderScript(); toast("Đã nạp bài mẫu"); });
   $("clearBtn").addEventListener("click", function(){ scriptInput.value=""; offset=0; renderScript(); scriptInput.focus(); });
   $("pasteBtn").addEventListener("click", function(){
     if(navigator.clipboard && navigator.clipboard.readText){
@@ -2318,7 +2308,7 @@
   }
   function doStartRecording(){
     // Luôn nạp chữ nhắc từ kịch bản MỚI NHẤT trong ô số 1 ngay lúc bấm quay;
-    // kịch bản vừa thay thì đưa chữ về đầu. Không bao giờ quay theo bản cũ/bài mẫu.
+    // kịch bản vừa thay thì đưa chữ về đầu. Không bao giờ quay theo bản cũ.
     if(scriptInput.value !== lastScriptRendered){ offset=0; renderScript(); }
     chunks=[];
     var mime=pickMime();
