@@ -849,18 +849,8 @@
     <div class="col">
       <section class="card">
         <h3><span class="n">1</span> Dán kịch bản vào đây</h3>
-        <p class="hint">Dán lời thoại chị sẽ đọc khi quay.</p>
-        <textarea id="scriptInput" aria-label="Kịch bản nhắc chữ">Xin chào mọi người, chào mừng mọi người quay lại với kênh của Hannah.
-
-Hôm nay Hannah sẽ chia sẻ một chủ đề mà rất nhiều chị em hỏi Hannah trong thời gian qua.
-
-Đó là: làm sao để bắt đầu học AI khi mình không rành công nghệ, lại bận rộn cả ngày?
-
-Đừng lo. Chỉ cần mỗi ngày 15 phút, đi từng bước nhỏ, ai cũng làm được.
-
-Nếu thấy video này hữu ích, mọi người nhớ bấm theo dõi kênh để không bỏ lỡ những video tiếp theo nhé.
-
-Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
+        <p class="hint">Ô đang để trống — dán lời thoại chị sẽ đọc khi quay vào đây.</p>
+        <textarea id="scriptInput" aria-label="Kịch bản nhắc chữ" placeholder="Dán kịch bản của chị vào đây…"></textarea>
         <div class="script-meta">
           <span><b id="wordCount">0</b> từ</span>
           <span>Đọc hết khoảng <b id="etaRead">0:00</b></span>
@@ -1310,7 +1300,10 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
       progFill=$("progFill"), readClock=$("readClock"),
       toastEl=$("toast");
 
-  var SAMPLE = scriptInput.value;
+  // Ô kịch bản để TRỐNG sẵn (chị Hannah chốt 03/12) — bài mẫu chỉ nạp khi bấm
+  // nút "Nạp lại bài mẫu", không nằm sẵn trong ô nữa.
+  var SAMPLE = "Xin chào mọi người, chào mừng mọi người quay lại với kênh của Hannah.\n\nHôm nay Hannah sẽ chia sẻ một chủ đề mà rất nhiều chị em hỏi Hannah trong thời gian qua.\n\nĐó là: làm sao để bắt đầu học AI khi mình không rành công nghệ, lại bận rộn cả ngày?\n\nĐừng lo. Chỉ cần mỗi ngày 15 phút, đi từng bước nhỏ, ai cũng làm được.\n\nNếu thấy video này hữu ích, mọi người nhớ bấm theo dõi kênh để không bỏ lỡ những video tiếp theo nhé.\n\nCảm ơn mọi người đã xem, hẹn gặp lại ở video sau!";
+  var lastScriptRendered = null;
 
   /* ---------- state ---------- */
   var stream=null, facing="user", mirrored=true, mirrorPreview=true;
@@ -1651,6 +1644,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     return Math.max(0, track.scrollHeight - scrollbox.clientHeight);
   }
   function renderScript(){
+    lastScriptRendered = scriptInput.value;
     track.textContent = scriptInput.value.trim() ? scriptInput.value : "（Chưa có kịch bản — dán lời thoại vào ô số 1）";
     var words = scriptInput.value.trim() ? scriptInput.value.trim().split(/\s+/).length : 0;
     $("wordCount").textContent = words;
@@ -1707,6 +1701,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   }
   playBtn.addEventListener("click", function(){
     if(!scriptInput.value.trim()){ toast("Hãy dán kịch bản vào ô số 1 trước nhé"); scriptInput.focus(); return; }
+    if(scriptInput.value !== lastScriptRendered){ offset=0; renderScript(); }
     if(!playing && offset>=maxOffset()-1) offset=0;
     setPlaying(!playing);
   });
@@ -1762,6 +1757,25 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     document.querySelector(".guide").style.display = this.checked? "block":"none";
   });
   scriptInput.addEventListener("input", renderScript);
+  scriptInput.addEventListener("change", renderScript);
+  // DÁN = THAY TOÀN BỘ kịch bản. Ô số 1 có sẵn bài mẫu nên nếu để dán mặc định,
+  // nội dung mới chỉ bị chèn thêm vào bài mẫu và chữ nhắc vẫn chạy bài mẫu từ đầu
+  // (đúng lỗi chị Hannah gặp 03/12: dán xong quay vẫn ra kịch bản mặc định).
+  scriptInput.addEventListener("paste", function(e){
+    var cd = e.clipboardData || window.clipboardData;
+    var t = cd ? cd.getData("text") : "";
+    if(!t) return;
+    e.preventDefault();
+    scriptInput.value = t;
+    offset = 0;
+    renderScript();
+    toast("Đã thay toàn bộ kịch bản bằng nội dung vừa dán");
+  });
+  // Bấm vào ô khi nội dung vẫn là bài mẫu nguyên vẹn -> chọn hết chữ,
+  // để gõ/dán là ghi đè luôn thay vì chèn vào giữa bài mẫu.
+  scriptInput.addEventListener("focus", function(){
+    if(scriptInput.value === SAMPLE){ try{ scriptInput.select(); }catch(_){} }
+  });
   $("loadSampleBtn").addEventListener("click", function(){ scriptInput.value=SAMPLE; offset=0; renderScript(); toast("Đã nạp bài mẫu"); });
   $("clearBtn").addEventListener("click", function(){ scriptInput.value=""; offset=0; renderScript(); scriptInput.focus(); });
   $("pasteBtn").addEventListener("click", function(){
@@ -2303,6 +2317,9 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     }
   }
   function doStartRecording(){
+    // Luôn nạp chữ nhắc từ kịch bản MỚI NHẤT trong ô số 1 ngay lúc bấm quay;
+    // kịch bản vừa thay thì đưa chữ về đầu. Không bao giờ quay theo bản cũ/bài mẫu.
+    if(scriptInput.value !== lastScriptRendered){ offset=0; renderScript(); }
     chunks=[];
     var mime=pickMime();
     lastRecRatio={w:ratioState.w, h:ratioState.h, label:ratioState.label};
