@@ -370,6 +370,31 @@
   @media (prefers-color-scheme: light){.dl a{color:#fff}}
   .dl button{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
 
+  /* ---------- nút XOÁ video ngay tại màn hình kết quả ----------
+     Người dùng xem lại video vừa quay, chưa ưng thì bấm Xoá ngay tại
+     chỗ video để bỏ hẳn (kể cả bản đã lưu trong Video gần đây) và quay
+     lại từ đầu. Hai vị trí cùng một hành động: nút lớn ngay dưới khung
+     video + nút thùng rác ở góc trên khung video. */
+  .delete-video-btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    margin-top:10px;min-height:54px;padding:13px 14px;border-radius:12px;
+    background:color-mix(in srgb, var(--red) 12%, var(--panel));
+    border:2px solid var(--red);color:var(--red);
+    font-size:17px;font-weight:900;letter-spacing:.1px;
+  }
+  .delete-video-btn svg{width:21px;height:21px;flex:none}
+  .delete-video-btn:active{transform:scale(.98)}
+  .delete-video-hint{margin:7px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted);text-align:center}
+  .delete-video-overlay{
+    position:absolute;top:10px;right:10px;z-index:5;
+    width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(20,6,10,.78);color:#ff6b7a;display:grid;place-items:center;
+    backdrop-filter:blur(6px);
+  }
+  .delete-video-overlay svg{width:21px;height:21px}
+  .delete-video-overlay:active{transform:scale(.93)}
+  #discardBtn{border-color:var(--red);color:var(--red);font-weight:800}
+
   /* ---------- video gần đây (IndexedDB, lưu trên máy người dùng) ---------- */
   .recent-meta{font-size:13.5px;color:var(--muted);font-weight:700;margin:0 0 4px}
   .recent-meta b{color:var(--text)}
@@ -890,11 +915,19 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
 
       <section class="card result" id="resultCard">
         <h3><span class="n">3</span> Video vừa quay xong</h3>
-        <p class="hint">Bấm tải về là xong. Phần edit bên dưới chỉ là tuỳ chọn thêm.</p>
+        <p class="hint">Ưng video này thì bấm tải về là xong. <b>Chưa ưng thì bấm nút Xoá ngay dưới video</b> để bỏ hẳn và quay lại. Phần edit bên dưới chỉ là tuỳ chọn thêm.</p>
         <div class="preview-wrap">
           <video id="resultVideo" controls playsinline></video>
           <div class="cap-overlay pos-bottom" id="capOverlay" hidden></div>
+          <button class="delete-video-overlay js-delete-result" type="button" aria-label="Xoá video này để quay lại" title="Xoá video này">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
         </div>
+        <button class="delete-video-btn js-delete-result" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          Xoá video này — quay lại
+        </button>
+        <p class="delete-video-hint">Bấm Xoá là video này bị xoá hẳn — kể cả bản đã lưu trong mục Video gần đây — để chị quay lại từ đầu.</p>
         <a class="big-dl" id="downloadLink" href="#" download="video-nhac-chu.webm">⬇ Tải video gốc về điện thoại ngay</a>
         <p class="dl-diag" id="dlDiagRaw" aria-live="polite">Thông tin tải (bản thử): chưa bấm nút này. Nếu bấm mà file chưa về, chụp dòng này gửi Jenny.</p>
         <div class="dl-alt" id="dlAltRaw" hidden>
@@ -1108,7 +1141,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         </div>
 
         <div class="dl">
-          <button id="discardBtn" type="button">Quay lại video khác</button>
+          <button id="discardBtn" type="button">Xoá video này — quay lại</button>
         </div>
       </section>
 
@@ -1147,7 +1180,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
           <div class="gstep"><span class="gn">1</span><div><b class="t">Dán kịch bản</b><p>Ở trang <b>Quay video</b>, dán lời thoại vào ô số 1. Có sẵn bài mẫu để thử ngay.</p></div></div>
           <div class="gstep"><span class="gn">2</span><div><b class="t">Bật camera</b><p>Bấm nút <b>Bật camera</b> trên màn hình quay. Nếu trình duyệt hỏi quyền, chọn <b>Cho phép</b>.</p></div></div>
           <div class="gstep"><span class="gn">3</span><div><b class="t">Bấm nút đỏ để quay</b><p>Máy đếm 3–2–1 rồi chữ tự chạy. Chị nhìn chữ và đọc như bình thường. Bấm nút đỏ lần nữa để dừng.</p></div></div>
-          <div class="gstep"><span class="gn">4</span><div><b class="t">Tải video về</b><p>Video hiện ngay sau khi quay xong. Bấm <b>Tải video gốc</b> là lưu về máy. Xong!</p></div></div>
+          <div class="gstep"><span class="gn">4</span><div><b class="t">Tải video về</b><p>Video hiện ngay sau khi quay xong. Bấm <b>Tải video gốc</b> là lưu về máy. Xong! Chưa ưng video vừa quay? Bấm nút <b>Xoá video này</b> ngay dưới video (hoặc nút thùng rác ở góc video) để xoá bỏ hẳn và quay lại từ đầu.</p></div></div>
         </div>
         <button class="btn-primary guide-cta" id="goWorkBtn" type="button" style="margin-top:14px">Bắt đầu quay ngay</button>
       </section>
@@ -1283,6 +1316,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   var stream=null, facing="user", mirrored=true, mirrorPreview=true;
   var recorder=null, chunks=[], recStart=0, recTimer=null, lastBlobUrl=null, lastBlob=null, lastExt="webm", recActx=null;
   var lastEditedBlob=null, lastEditedExt="webm";
+  var lastRecentId=null, lastEditedRecentId=null;   // id bản đã lưu trong Video gần đây của video đang hiện ở thẻ kết quả — để nút Xoá xoá đúng bản đó
   var playing=false, offset=0, lastTs=null, rafId=null;
   var speedMult=1;
 
@@ -2330,8 +2364,11 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
     armSaveHelpers("dlAltRaw", "openRawTab", "shareRawBtn", "raw", blob, "video-nhac-chu."+ext);
     if(blob && blob.size>0) setDlDiag("dlDiagRaw", diagText("downloadLink", blob)+" · file vừa quay xong, nút đã nạp sẵn — bấm Tải là đi thẳng");
     $("resultMeta").textContent="Thời lượng: "+fmt2((Date.now()-recStart)/1000)+" · Dung lượng: "+(blob.size/1048576).toFixed(1)+" MB · Định dạng: "+ext.toUpperCase()+" · Khung hình: "+lastRecRatio.label+" ("+lastRecRatio.w+"×"+lastRecRatio.h+")";
+    lastEditedBlob=null; lastEditedRecentId=null;
     if(blob.size>0){
-      saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:lastRecRatio.w, height:lastRecRatio.h, kind:"goc", ext:ext });
+      lastRecentId = saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:lastRecRatio.w, height:lastRecRatio.h, kind:"goc", ext:ext }) || null;
+    } else {
+      lastRecentId=null;
     }
     resetEdit();
     $("resultCard").classList.add("show");
@@ -2487,12 +2524,53 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
       },800);
     } else doStartRecording();
   });
-  $("discardBtn").addEventListener("click", function(){
+  /* ---------- XOÁ VIDEO VỪA QUAY (nút Xoá ngay tại thẻ kết quả) ----------
+     Bấm Xoá = bỏ hẳn video đang xem lại vì chưa ưng, để quay lại từ đầu:
+     xoá cả bản gốc lẫn bản đã edit (nếu đã xuất) khỏi mục Video gần đây
+     trên máy, dọn sạch khung xem lại + các nút tải, rồi đưa người dùng
+     về màn hình quay. idbTx / renderRecentVideos / closeRecentPlayer là
+     function declaration trong cùng IIFE nên gọi ở đây an toàn. */
+  function deleteCurrentResultVideo(){
+    if(!$("resultCard").classList.contains("show")) return;
+    var ids=[];
+    if(lastRecentId) ids.push(lastRecentId);
+    if(lastEditedRecentId && lastEditedRecentId!==lastRecentId) ids.push(lastEditedRecentId);
+    // Dọn khung xem lại và mọi thứ gắn với video này
+    var rv=$("resultVideo");
+    try{ rv.pause(); }catch(e){}
+    rv.removeAttribute("src"); try{ rv.load(); }catch(e){}
+    var lpv=$("layoutPersonVideo");
+    if(lpv){ try{ lpv.pause(); }catch(e){} lpv.removeAttribute("src"); try{ lpv.load(); }catch(e){} }
+    if(lastBlobUrl){ URL.revokeObjectURL(lastBlobUrl); lastBlobUrl=null; }
+    lastBlob=null; lastEditedBlob=null;
+    lastRecentId=null; lastEditedRecentId=null;
+    var dl=$("downloadLink");
+    dl.href="#"; dl._armedBlob=null; dl._armedUrl=null;
+    var ed=$("editedDownload");
+    ed.hidden=true; ed.href="#"; ed._armedBlob=null; ed._armedUrl=null;
+    $("dlAltRaw").hidden=true; $("dlAltEdited").hidden=true;
+    var et=$("editToggle"); if(et){ et.checked=false; $("editPanel").classList.remove("open"); }
     $("resultCard").classList.remove("show");
-    $("resultVideo").removeAttribute("src"); $("resultVideo").load();
     offset=0; applyOffset(); drawProgress();
+    // Xoá khỏi bộ nhớ Video gần đây trên máy (chạy 2 lượt: lượt 2 bắt
+    // trường hợp bản lưu vừa quay chưa kịp ghi xong ở lượt 1)
+    function purge(){
+      if(!ids.length){ renderRecentVideos(); return; }
+      if(typeof recentPlayId!=="undefined" && recentPlayId && ids.indexOf(recentPlayId)>=0) closeRecentPlayer();
+      idbTx("readwrite", function(store){ ids.forEach(function(id){ store.delete(id); }); })
+        .then(function(){ renderRecentVideos(); })
+        .catch(function(){ renderRecentVideos(); });
+    }
+    purge();
+    setTimeout(purge, 900);
     window.scrollTo({top:0, behavior:"smooth"});
+    var st=$("stage"); if(st && st.scrollIntoView) st.scrollIntoView({behavior:"smooth", block:"center"});
+    toast("Đã xoá video vừa quay — chị bấm nút đỏ để quay lại nhé.");
+  }
+  document.querySelectorAll(".js-delete-result").forEach(function(b){
+    b.addEventListener("click", deleteCurrentResultVideo);
   });
+  $("discardBtn").addEventListener("click", deleteCurrentResultVideo);
 
   /* ---------- LIGHT BEAUTY FILTER (CSS/canvas filters only — no AI, no libraries) ---------- */
   var beautyState={ preset:"natural", level:60 };
@@ -2917,7 +2995,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
         var de=$("dlDiagEdited"); if(de) de.hidden=false;
         armSaveHelpers("dlAltEdited", "openEditedTab", "shareEditedBtn", "edited", blob, "video-da-edit."+ext);
         if(blob.size>0){
-          saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:W, height:H, kind:"edit", ext:ext });
+          lastEditedRecentId = saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:W, height:H, kind:"edit", ext:ext }) || null;
         }
         $("exportFill").style.width="100%";
         status.textContent="Xuất xong! Bấm nút tải bên dưới để lưu bản đã edit về điện thoại.";
@@ -3132,7 +3210,8 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
   }
   function saveRecentVideo(blob, meta){
     // Không bao giờ ném lỗi ra ngoài: lưu hỏng thì chỉ báo nhẹ.
-    if(!blob || !blob.size) return;
+    // Trả về id của bản vừa lưu để nút Xoá ở thẻ kết quả xoá đúng bản đó.
+    if(!blob || !blob.size) return null;
     meta = meta || {};
     var rec = {
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
@@ -3161,6 +3240,7 @@ Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
       .catch(function(){
         toast("Không lưu được bản gần đây (có thể bộ nhớ máy đã đầy) — video vẫn tải về bình thường nhé");
       });
+    return rec.id;
   }
   function closeRecentPlayer(){
     var v = $("recentPlayer");
